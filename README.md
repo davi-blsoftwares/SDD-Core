@@ -71,4 +71,4 @@ O instalador remove automaticamente eventuais skills legadas `sdd-core-*` e inst
 
 ## Documentacao Completa
 
-- **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Guia completo de arquitetura, calibragem de modelos/esforco, revisao Goldfish enxuta, fluxo de bugfix e migracao de legado.
+- **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Guia completo de arquitetura, calibragem de modelos/esforco, revisao Goldfish enxuta, integracao com o plugin **EGM**, fluxo de bugfix e migracao de legado.

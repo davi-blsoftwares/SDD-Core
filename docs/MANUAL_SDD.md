@@ -81,7 +81,56 @@ Agentes de IA degradam qualidade e aumentam custo quando recebem especificacoes 
 
 ---
 
-## 6. Estrutura Padrao no Projeto Alvo
+## 6. Guia de Cenarios Praticos (O que Usar em Cada Caso)
+
+Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao risco e ao tamanho da mudanca:
+
+| Cenario | Fluxo Recomendado | Usar `sdd-review`? | Usar EGM? |
+| :--- | :--- | :---: | :---: |
+| **Acao direta** (typo, ajuste visual, config simples, 1 arquivo obvio) | Prompt direto no chat (sem SDD) | Nao | Nao |
+| **Bug simples** (causa clara, 1-2 arquivos) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Nao | Nao |
+| **Bug complexo** (regras de negocio, legado ou risco de regressao) | `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Nao |
+| **Nova funcionalidade simples** (<= 4 arquivos, escopo claro) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
+| **Nova funcionalidade complexa** (muda API, `[DB-DELTA]` ou regra critica) | `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Opcional (`egm-brainstorm` se vaga) |
+| **Novo modulo simples** (<= 4 arquivos, poucas dependencias) | `sdd-plan` (`MOD_XX.spec.md`) -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
+| **Novo modulo complexo** (Clean Arch, > 4 arquivos, slices `M01..M05`) | `sdd-plan` -> `sdd-review` -> `sdd-exec` (por slice) -> `sdd-archive` | Sim | Opcional (`egm-review` se critico) |
+| **Novo app simples** (MVP pequeno, 1-2 modulos, escopo fechado) | `sdd-app` -> `sdd-exec` (Fase 0) -> `sdd-plan` + `sdd-exec` -> `sdd-archive` | Nao | Nao |
+| **Novo app medio** (3-6 modulos, banco + UI/API, regras moderadas) | `sdd-app` -> `sdd-review` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Sim (no `APP_MAP`) | Nao |
+| **Novo app complexo** (multi-modulo, alto risco, escopo aberto, multi-target) | `egm-brainstorm` -> `sdd-app` -> `egm-review` (ou `sdd-review`) -> por modulo: `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Sim (`brainstorm`, `review`, `drift`) |
+
+### Regra de Bolso por Cenario
+- **Acoes Diretas:** Se voce consegue descrever a mudanca em 1 linha sem risco de quebrar contratos (ex.: renomear label, ajustar cor, adicionar log), **nao abra SPEC** — economize tokens indo direto ao codigo.
+- **Correcao de Bugs:** Sempre que o bug envolver logica de negocio, use `sdd-plan` + `sdd-exec` para garantir um teste `RED -> GREEN` que impede o bug de voltar.
+- **Novo App Simples vs. Medio vs. Complexo:**
+  - *Simples:* Se for um utilitario ou CLI de arquivo unico, nem precisa de `sdd-app` (va direto de `sdd-plan`).
+  - *Medio:* O `sdd-app` ja resolve arquitetura + ordem topologica em 1 arquivo (`APP_MAP.md`) e o `sdd-review` valida acoplamento antes de codar.
+  - *Complexo:* Comece no `/egm:egm-brainstorm` para fechar trade-offs antes de travar contratos no `sdd-app`, e use `/egm:egm-drift-report` ao fim de grandes entregas.
+
+---
+
+## 7. SDD vs. EGM: Vantagens, Desvantagens e Integracao
+
+O **SDD** e o **EGM (Elephant-Goldfish Model)** resolvem problemas diferentes: o **SDD** e um motor de especificacao enxuta + execucao TDD; o **EGM** e um protocolo de ideacao, design doc longo e auditoria multi-agente.
+
+### Comparativo: Vantagens e Desvantagens
+
+| Dimensao | SDD (5 Skills) | EGM (Plugin) |
+| :--- | :--- | :--- |
+| **Vantagens** | • **Economia extrema de tokens** (~13,6 KB, tetos de linhas, Context Slices fechados).<br>• **Execucao cirurgica com TDD estrito** (`sdd-exec` escreve testes `RED -> GREEN`, valida build/multi-target e marca `SDD_STATE.md`).<br>• **Contratos tipados e `[DB-DELTA]`** evitam ambiguidade na implementacao.<br>• **Zero peso fixo no prompt** quando comparado a plugins com muitos subagentes. | • **Excelente para ideias vagas** (`/egm:egm-brainstorm` explora trade-offs e premissas).<br>• **Revisao profunda com olhos frescos** (`/egm:egm-review` roda 5 estagios e 10 personas especializadas).<br>• **Ferramentas de documentacao/auditoria** (`/egm:egm-bootstrap` para READMEs e `/egm:egm-drift-report` para detectar drift codigo vs. docs). |
+| **Desvantagens** | • **Nao faz ideacao aberta longa** (o Passo 0 limita a 3-5 perguntas diretas).<br>• **`sdd-review` usa apenas 1 subagente** (mais rapido e barato, mas menos exaustivo que os 5 estagios do EGM).<br>• **Nao gera READMEs em massa** nem faz auditoria de drift automatica no repo inteiro. | • **Nao escreve codigo nem executa TDD** (para na aprovacao do design doc).<br>• **Alto consumo de tokens e latencia** (design docs extensos + 5 fases + 10 subagentes `egm-*` injetados no contexto).<br>• **Overkill para bugs e features diarias**, atrasando entregas simples. |
+
+### Fluxo Hibrido Recomendado (EGM -> SDD)
+1. **Explorar (opcional):** Rode `/egm:egm-brainstorm` para amadurecer requisitos em `concepts_brief.md`.
+2. **Contratar:** Passe o resumo para `sdd-app` (`APP_MAP.md`) ou `sdd-plan` (`SPEC.md` / `MOD_XX.spec.md`).
+3. **Revisar:** Use `sdd-review` por padrao (ou `/egm:egm-review` em decisoes de alto risco).
+4. **Implementar e Consolidar:** Execute com `sdd-exec` (TDD) e feche com `sdd-archive` (`ARCHITECTURE.md`).
+5. **Auditar Drift:** Periodicamente, rode `/egm:egm-drift-report` para garantir que o codigo nao divergiu do `ARCHITECTURE.md`.
+
+> **Dica de Economia de Tokens:** Como o plugin EGM registra 10 subagentes no prompt da sessao, mantenha-o **desabilitado** em `/plugin` durante sprints normais de `sdd-plan`/`sdd-exec` e ative-o apenas quando for executar `egm-brainstorm`, `egm-bootstrap`, `egm-drift-report` ou `egm-review`.
+
+---
+
+## 8. Estrutura Padrao no Projeto Alvo
 
 ```text
 seu-projeto/
