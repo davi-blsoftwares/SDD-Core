@@ -1,35 +1,25 @@
-# SDD Core — Ultra-Lightweight Spec-Driven Development
+# SDD — Ultra-Lightweight Spec-Driven Development
 
-> **19 KB no disco. ~75% menos tokens por feature entregue.**  
-> Motor enxuto de **Spec-Driven Development (SDD)** composto por 8 skills modulares para agentes de IA (Claude Code, Antigravity, Cursor e VS Code), combinando **contratos tipados**, **TDD estrito (`RED -> GREEN -> REFACTOR`)** e **Clean Architecture** sem burocracia.
+> **~13 KB no disco. 5 skills cirurgicas. ~75% menos tokens por feature entregue.**
+> Motor enxuto de **Spec-Driven Development (SDD)** para agentes de IA (Antigravity, Claude Code, Cursor e VS Code), combinando **contratos tipados**, **revisao critica com olhos frescos (Goldfish)**, **TDD estrito (`RED -> GREEN -> REFACTOR`)** e **Clean Architecture** sem burocracia.
 
 ---
 
-## Por que o SDD Core gasta tão poucos tokens?
+## Por que o SDD gasta tao poucos tokens?
 
-Frameworks tradicionais de SDD geram de 4 a 6 arquivos longos por tarefa e obrigam o agente a reler especificações inteiras a cada passo, queimando milhares de tokens com prosa repetitiva. O **SDD Core** foi desenhado desde o zero para **soberania de contexto**:
+Frameworks tradicionais de SDD e revisao multi-agente geram varios documentos longos ou carregam dezenas de agentes fixos no prompt. O **SDD** foi desenhado para **soberania de contexto**:
 
-| Métrica | Frameworks SDD Tradicionais | SDD Core | Economia Real |
+| Metrica | Frameworks Tradicionais | SDD (5 Skills) | Economia Real |
 | :--- | :---: | :---: | :---: |
-| **Peso total das skills** | ~80 a 150 KB | **~19 KB** (8 arquivos) | **~80% mais leve** |
-| **Artefatos por mudança** | 4 a 6 arquivos (`proposal`, `design`, `tasks`, `specs`) | **1 arquivo compacto** (`SPEC.md` <= 120 linhas) | **-70% de saída** |
+| **Peso total das skills** | ~80 a 150 KB | **~13 KB** (5 arquivos) | **~85% mais leve** |
+| **Artefatos por mudanca** | 4 a 6 arquivos (`proposal`, `design`, `tasks`, `specs`) | **1 arquivo compacto** (`SPEC.md` <= 120 linhas) | **-70% de saida** |
 | **Leitura por micro-passo** | Releitura completa do contexto (~3.000 tokens) | **Context Slice fechado** (~300 a 500 tokens) | **-85% de entrada** |
-| **Resposta de execução** | Explicações longas e resumos (~1.000 tokens) | **Modo Silencioso** (rodapé `DONE:` de 5 linhas / ~60 tokens) | **-93% de saída** |
-| **Custo total por feature** | ~7.500 a 10.000+ tokens | **~1.700 a 2.300 tokens** | **~75% de economia** |
+| **Revisao critica (Goldfish)** | 5 fases + 10 subagentes | **1 subagente isolado** (`sdd-review`, sob demanda) | **~90% mais economico** |
+| **Resposta de execucao** | Explicacoes longas (~1.000 tokens) | **Modo Silencioso** (rodape `DONE:` de 5 linhas / ~60 tokens) | **-93% de saida** |
 
 ---
 
-## Os 5 Pilares de Eficiência
-
-1. **Carregamento Sob Demanda (~350 tokens em repouso):** O agente nunca carrega os 19 KB de uma vez. Em repouso, apenas os metadados YAML ficam visíveis; durante uma tarefa, apenas **1 skill** (~450 a 800 tokens) é expandida por vez.
-2. **Contratos Tipados em vez de Prosa:** Uma assinatura de interface, DTO ou DDL SQL comunica mais precisão ao modelo do que 40 linhas de texto descritivo — sem ambiguidade.
-3. **Context Slices Cirúrgicos:** Cada micro-passo de implementação recebe exclusivamente o recorte de assinaturas e regras `SE <condicao> ENTAO <resultado>` necessárias para os arquivos daquele passo.
-4. **TDD Estrito + Modo Silencioso:** O executor escreve primeiro o teste unitário (`RED`), implementa o mínimo para passar (`GREEN`), valida o build da stack e responde apenas com o rodapé `DONE:`.
-5. **Passo 0 (Entrevista Rápida):** Quando um pedido chega vago, as skills de planejamento fazem de 3 a 5 perguntas diretas antes de gravar qualquer arquivo.
-
----
-
-## Instalação Rápida (Windows / PowerShell)
+## Instalacao Rapida (Windows / PowerShell)
 
 ```powershell
 git clone https://github.com/davi-blsoftwares/sdd-core.git
@@ -37,55 +27,48 @@ cd sdd-core
 .\install.ps1
 ```
 
-O instalador copia automaticamente as 8 skills para:
+O instalador remove automaticamente eventuais skills legadas `sdd-core-*` e instala as 5 skills (`sdd-*`) em:
 - `~/.agents/skills/` (Antigravity, Cursor, VS Code)
 - `~/.claude/skills/` (Claude Code)
+- `~/.codex/skills/` (Codex)
 
 ---
 
-## As 8 Skills (`skills/`)
+## Matriz das 5 Skills, Modelos e Esforco (Thinking)
 
-| Skill | Papel | Artefato | Peso |
-| :--- | :--- | :--- | :---: |
-| **`sdd-core-app-plan`** | Arquitetura macro modular + Passo 0 (Entrevista) | `docs/sdd/APP_MAP.md` | ~2.3 KB |
-| **`sdd-core-app-steps`** | Ordem topológica de construção do app | `docs/sdd/APP_ROADMAP.md` | ~1.8 KB |
-| **`sdd-core-module-plan`** | Contratos tipados, `[DB-DELTA]` e Clean Architecture | `docs/sdd/MOD_XX.spec.md` | ~2.2 KB |
-| **`sdd-core-module-steps`** | Fatiamento em micro-passos pareados com testes TDD | `docs/sdd/MOD_XX.steps.md` | ~2.4 KB |
-| **`sdd-core-plan`** | Mudanças incrementais, Delta Specs e `[LEGACY-SOURCE]` | `docs/sdd/changes/<slug>/SPEC.md` | ~2.8 KB |
-| **`sdd-core-exec`** | Execução silenciosa com TDD estrito, guardrail de stack e auto-check | Código + Testes unitários | ~3.2 KB |
-| **`sdd-core-state`** | GPS compacto de estado entre sessões (`[spec] -> [exec-ok] -> [archived]`) | `SDD_STATE.md` | ~1.8 KB |
-| **`sdd-core-archive`** | Consolidação no `ARCHITECTURE.md` e limpeza para arquivo frio | `ARCHITECTURE.md` + `docs/archive/` | ~2.3 KB |
+| Skill | Papel | Artefato | Gemini + Esforco | Claude + Esforco |
+| :--- | :--- | :--- | :--- | :--- |
+| **`sdd-app`** | Mapa macro + ordem topologica + Fase 0 | `docs/sdd/APP_MAP.md` | `Gemini 4 Neon` (`xhigh`) / `Carbon` (`high`) | `Claude Opus 5.5` (`high`/`max`) |
+| **`sdd-plan`** | Delta Specs, modulos (`MOD_XX`), `[DB-DELTA]`, `[LEGACY-SOURCE]` e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` ou `MOD_XX.spec.md` | `Gemini 4 Neon` (`medium`/`high`) | `Claude Sonnet 5.5` / `Opus 5.5` (`medium`/`high`) |
+| **`sdd-review`** | Auditoria Goldfish (1 subagente limpo, sem vies da conversa) | Relatorio compacto (<= 40 linhas) | `Gemini 4 Neon` (`medium`) | `Claude Sonnet 5.5` (`medium`) |
+| **`sdd-exec`** | Execucao silenciosa com TDD, multi-target e auto-check | Codigo + Testes + `SDD_STATE.md` | `Gemini 4 Hydrogen` (`low`/`medium`) | `Claude Sonnet 5.5` (`low`/`medium`) |
+| **`sdd-archive`** | Merge no `ARCHITECTURE.md`, arquivo frio e limpeza de estado | `ARCHITECTURE.md` + `docs/archive/` | `Gemini 3.5 Flash-Lite` (`low`) | `Claude Haiku 5.5` (`low`) |
+
+> **Regra de Ouro:** Planeje e revise com raciocinio alto (`Neon` / `Opus`/`Sonnet`); execute com velocidade e esforco baixo/medio (`Hydrogen` / `Sonnet`) nos *Context Slices* fechados.
 
 ---
 
 ## Fluxos de Trabalho
 
-### 1. Feature Pontual, Bugfix ou Extração de Legado (3 Passos)
+### 1. Feature Pontual, Bugfix ou Extracao de Legado
 
 ```text
-1. Planejar : Use sdd-core-plan para planejar <feature-ou-bug>
-2. Executar : Use sdd-core-exec para implementar docs/sdd/changes/<slug>/SPEC.md
-3. Arquivar : Use sdd-core-archive para arquivar <slug>
+1. Planejar : Use sdd-plan para planejar <feature-ou-bug>
+2. Revisar* : Use sdd-review em docs/sdd/changes/<slug>/SPEC.md   (*opcional em bugs triviais)
+3. Executar : Use sdd-exec para implementar docs/sdd/changes/<slug>/SPEC.md
+4. Arquivar : Use sdd-archive para arquivar <slug>
 ```
 
-### 2. Aplicativo Completo Multi-Módulo
+### 2. Aplicativo Completo Multi-Modulo
 
 ```text
-1. Mapa Global : Use sdd-core-app-plan para planejar <nome-do-app>
-2. Roadmap     : Use sdd-core-app-steps para gerar o APP_ROADMAP.md
-3. Por Módulo  : sdd-core-module-plan -> sdd-core-module-steps -> sdd-core-exec -> sdd-core-archive
+1. Mapa + Roadmap : Use sdd-app para planejar <nome-do-app>
+2. Revisar Mapa   : Use sdd-review em docs/sdd/APP_MAP.md
+3. Por Modulo     : sdd-plan -> sdd-review -> sdd-exec (por Context Slice) -> sdd-archive
 ```
 
 ---
 
-## Estrutura do Repositório
+## Documentacao Completa
 
-```text
-sdd-core/
-├── README.md                  # Este guia rápido
-├── install.ps1                # Instalador automático para ~/.agents/skills e ~/.claude/skills
-├── docs/
-│   ├── MANUAL_SDD_CORE.md     # Manual operacional completo em Markdown
-│   └── guia_sdd_core.pdf      # Manual formatado em PDF
-└── skills/                    # Definições SKILL.md prontas para uso
-```
+- **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Guia completo de arquitetura, calibragem de modelos/esforco, revisao Goldfish enxuta, fluxo de bugfix e migracao de legado.
