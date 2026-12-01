@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ALL=0
+if [ "${1:-}" = "--all" ]; then
+  ALL=1
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_SKILLS="$SCRIPT_DIR/skills"
 GEMINI_SKILLS="$HOME/.gemini/config/skills"
-CLAUDE_DIR="$HOME/.claude"
-CLAUDE_SKILLS="$CLAUDE_DIR/skills"
 
 # 1. Instalar/atualizar skills SDD em ~/.gemini/config/skills
 mkdir -p "$GEMINI_SKILLS"
@@ -25,23 +28,50 @@ done
 
 echo "Skills SDD instaladas em '$GEMINI_SKILLS': ${installed[*]}"
 
-# 2. Sincronizar ~/.claude/skills via symlink apontando para ~/.gemini/config/skills
-mkdir -p "$CLAUDE_DIR"
+# 2. Sincronizar destinos via symlink apontando para ~/.gemini/config/skills
+sync_skills_link() {
+  local label="$1"
+  local link_path="$2"
+  local target_path="$3"
+  local parent_dir
+  parent_dir="$(dirname "$link_path")"
+  mkdir -p "$parent_dir"
 
-if [ -L "$CLAUDE_SKILLS" ]; then
-  current_target="$(readlink "$CLAUDE_SKILLS")"
-  if [ "$current_target" = "$GEMINI_SKILLS" ]; then
-    echo "Symlink do Claude Code ja esta sincronizado: '$CLAUDE_SKILLS' -> '$GEMINI_SKILLS'"
-    exit 0
+  if [ -L "$link_path" ]; then
+    local current_target
+    current_target="$(readlink "$link_path")"
+    if [ "$current_target" = "$target_path" ]; then
+      echo "Symlink ($label) ja esta sincronizado: '$link_path' -> '$target_path'"
+      return 0
+    fi
+    echo "Atualizando symlink ($label) em '$link_path' (apontava para '$current_target')..."
+    rm "$link_path"
+  elif [ -e "$link_path" ]; then
+    local timestamp backup_path
+    timestamp="$(date +%Y%m%d_%H%M%S)"
+    backup_path="$parent_dir/skills.bak_$timestamp"
+    mv "$link_path" "$backup_path"
+    echo "Pasta fisica ($label) movida para backup: '$backup_path'"
   fi
-  echo "Atualizando symlink existente em '$CLAUDE_SKILLS' (apontava para '$current_target')..."
-  rm "$CLAUDE_SKILLS"
-elif [ -e "$CLAUDE_SKILLS" ]; then
-  timestamp="$(date +%Y%m%d_%H%M%S)"
-  backup_path="$CLAUDE_DIR/skills.bak_$timestamp"
-  mv "$CLAUDE_SKILLS" "$backup_path"
-  echo "Pasta fisica existente movida para backup: '$backup_path'"
-fi
 
-ln -s "$GEMINI_SKILLS" "$CLAUDE_SKILLS"
-echo "Symlink criado com sucesso: '$CLAUDE_SKILLS' -> '$GEMINI_SKILLS'"
+  ln -s "$target_path" "$link_path"
+  echo "Symlink ($label) criado com sucesso: '$link_path' -> '$target_path'"
+}
+
+sync_skills_link "Universal (.agents)" "$HOME/.agents/skills" "$GEMINI_SKILLS"
+sync_skills_link "Claude Code" "$HOME/.claude/skills" "$GEMINI_SKILLS"
+sync_skills_link "Codex" "$HOME/.codex/skills" "$GEMINI_SKILLS"
+
+optional_targets=(
+  "Cursor|$HOME/.cursor|$HOME/.cursor/skills"
+  "GitHub Copilot|$HOME/.copilot|$HOME/.copilot/skills"
+  "OpenCode|$HOME/.config/opencode|$HOME/.config/opencode/skills"
+  "Windsurf|$HOME/.codeium/windsurf|$HOME/.codeium/windsurf/skills"
+)
+
+for entry in "${optional_targets[@]}"; do
+  IFS='|' read -r label parent link_path <<< "$entry"
+  if [ "$ALL" -eq 1 ] || [ -d "$parent" ]; then
+    sync_skills_link "$label" "$link_path" "$GEMINI_SKILLS"
+  fi
+done

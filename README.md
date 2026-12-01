@@ -1,6 +1,6 @@
-# SDD — Spec-Driven Development para Antigravity Orchestrator & Claude Code
+# SDD — Spec-Driven Development Multi-Harness
 
-> **5 skills cirurgicas. Fluxo unificado Neon (Planejador) + Hydrogen (Executor) + Claude Code.**
+> **5 skills cirurgicas. Fluxo unificado para Antigravity Orchestrator, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf.**
 > Motor ultra-enxuto de **Spec-Driven Development (SDD)** com **contratos tipados**, **Context Slices fechados**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture** sem desperdicio de tokens.
 
 ---
@@ -12,8 +12,8 @@ O ecossistema separa **raciocinio arquitetural** de **execucao mecanica** para m
 1. **Antigravity Orchestrator (`Settings > Models > Orchestrator Settings`):**
    - **Planejador:** `Gemini 4 Neon` (`Medium` para changes/features; `High` para apps/modulos complexos) — le apenas arquivos `@` e produz SPECs/contratos fechados.
    - **Executor:** `Gemini 4 Hydrogen` (`Low`) — grava artefatos, implementa TDD no Context Slice, roda testes e faz operacoes de arquivo/Git.
-2. **Claude Code (Sincronizacao Automatica):**
-   - Compartilha exatamente as mesmas 5 skills via **Junction** no Windows 11, sem duplicacao de arquivos.
+2. **Demais Harnesses (Sincronizacao Automatica):**
+   - **Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf** compartilham exatamente as mesmas 5 skills via **Junction** (Windows) ou **Symlink** (Linux/macOS), sem duplicacao de arquivos.
 
 ---
 
@@ -42,19 +42,20 @@ npm run install:skills
 
 Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [bin/install.js](bin/install.js)) executam o mesmo fluxo:
 - Copiam `skills/sdd-*` para `~/.gemini/config/skills` (sobrescrevendo versoes antigas e removendo `sdd-core-*` legadas).
-- Sincronizam `~/.claude/skills` via **Junction** (Windows) ou **Symlink** (Linux/macOS) apontando para `~/.gemini/config/skills`, com backup automatico (`skills.bak_YYYYMMDD_HHMMSS`) caso exista pasta fisica previa.
+- **Sempre sincronizam** via **Junction** (Windows) ou **Symlink** (Linux/macOS): `~/.agents/skills` (padrao universal), `~/.claude/skills` (Claude Code) e `~/.codex/skills` (Codex).
+- **Auto-detectam** (ou forcam com `-All` / `--all`) caso instalados na maquina: `~/.cursor/skills` (Cursor), `~/.copilot/skills` (GitHub Copilot), `~/.config/opencode/skills` (OpenCode) e `~/.codeium/windsurf/skills` (Windsurf), com backup automatico (`skills.bak_YYYYMMDD_HHMMSS`) se existir pasta fisica previa.
 
 ---
 
 ## Matriz das 5 Skills (Antigravity & Claude Code)
 
-| Skill | Papel | Artefato / Acao | Antigravity Orchestrator | Claude Code |
+| Skill | Papel | Artefato / Acao | Antigravity Orchestrator | Claude Code / Codex |
 | :--- | :--- | :--- | :--- | :--- |
-| **`sdd-app`** | Mapa macro, Shared Kernel, modulos e roadmap | `docs/sdd/APP_MAP.md` (<= 160 linhas) + `SDD_STATE.md` | Neon (`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-app` (Opus/Sonnet) |
-| **`sdd-plan`** | Delta Specs, modulos (`MOD_XX`), `[DB-DELTA]`, `[LEGACY-SOURCE]` e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` (<= 120) ou `MOD_XX.spec.md` (<= 150) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-plan` (Sonnet/Opus) |
-| **`sdd-exec`** | Implementacao TDD estrita no Context Slice + build/teste (max. 2 ciclos) | Codigo + Testes + `SDD_STATE.md` (`[exec ok]`) | Hydrogen (`Low`) executa silenciosamente e **para** | `/sdd-exec` (Sonnet) |
-| **`sdd-review`** | Auditoria somente-leitura (contratos, TDD vs `SE..ENTAO`, Clean Arch) | `SDD_STATE.md` (`[review ok]`/`[review fix]`) + veredito compacto | Neon (`Medium`) audita -> Hydrogen (`Low`) atualiza estado e **para** | `/sdd-review` (Sonnet) |
-| **`sdd-archive`** | Resumo em `SPECS_INDEX.md`, move para `docs/sdd/archive/` e limpa estado | `SPECS_INDEX.md` + `APP_MAP.md` + `SDD_STATE.md` (<= 35 linhas) | Hydrogen (`Low`) arquiva e **para** | `/sdd-archive` (Haiku/Sonnet) |
+| **`sdd-app`** | Mapa macro, Shared Kernel, modulos e roadmap | `docs/sdd/APP_MAP.md` (<= 160 linhas) + `SDD_STATE.md` | Neon (`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-app` / `$sdd-app` |
+| **`sdd-plan`** | Delta Specs, modulos (`MOD_XX`), `[DB-DELTA]`, `[LEGACY-SOURCE]` e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` (<= 120) ou `MOD_XX.spec.md` (<= 150) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-plan` / `$sdd-plan` |
+| **`sdd-exec`** | Implementacao TDD estrita no Context Slice + build/teste (max. 2 ciclos) | Codigo + Testes + `SDD_STATE.md` (`[exec ok]`) | Hydrogen (`Low`) executa silenciosamente e **para** | `/sdd-exec` / `$sdd-exec` |
+| **`sdd-review`** | Auditoria somente-leitura (contratos, TDD vs `SE..ENTAO`, Clean Arch) | `SDD_STATE.md` (`[review ok]`/`[review fix]`) + veredito compacto | Neon (`Medium`) audita -> Hydrogen (`Low`) atualiza estado e **para** | `/sdd-review` / `$sdd-review` |
+| **`sdd-archive`** | Resumo em `SPECS_INDEX.md`, move para `docs/sdd/archive/` e limpa estado | `SPECS_INDEX.md` + `APP_MAP.md` + `SDD_STATE.md` (<= 35 linhas) | Hydrogen (`Low`) arquiva e **para** | `/sdd-archive` / `$sdd-archive` |
 
 ---
 

@@ -1,10 +1,12 @@
 #Requires -Version 5.1
+param(
+    [switch]$All
+)
+
 $ErrorActionPreference = "Stop"
 
 $repoSkills = Join-Path $PSScriptRoot "skills"
 $geminiSkills = Join-Path $env:USERPROFILE ".gemini\config\skills"
-$claudeDir = Join-Path $env:USERPROFILE ".claude"
-$claudeSkills = Join-Path $claudeDir "skills"
 
 # 1. Instalar/atualizar skills SDD em ~/.gemini/config/skills
 New-Item -ItemType Directory -Force -Path $geminiSkills | Out-Null
@@ -25,40 +27,81 @@ Get-ChildItem -Path $repoSkills -Filter "sdd-*" -Directory | ForEach-Object {
 
 Write-Host "Skills SDD instaladas em '$geminiSkills': $($installed -join ', ')" -ForegroundColor Green
 
-# 2. Sincronizar ~/.claude/skills via Junction apontando para ~/.gemini/config/skills
-New-Item -ItemType Directory -Force -Path $claudeDir | Out-Null
+# 2. Sincronizar destinos via Junction apontando para ~/.gemini/config/skills
+function Sync-SkillsJunction {
+    param(
+        [string]$Label,
+        [string]$LinkPath,
+        [string]$TargetPath
+    )
 
-$normalizedGemini = [System.IO.Path]::GetFullPath($geminiSkills).TrimEnd('\')
+    $parentDir = Split-Path -Path $LinkPath -Parent
+    New-Item -ItemType Directory -Force -Path $parentDir | Out-Null
+    $normalizedTargetPath = [System.IO.Path]::GetFullPath($TargetPath).TrimEnd('\')
 
-if (Test-Path -LiteralPath $claudeSkills) {
-    $item = Get-Item -LiteralPath $claudeSkills -Force
-    $isReparse = ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+    if (Test-Path -LiteralPath $LinkPath) {
+        $item = Get-Item -LiteralPath $LinkPath -Force
+        $isReparse = ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
 
-    if ($isReparse) {
-        $rawTarget = if ($item.Target -is [array]) { $item.Target[0] } else { [string]$item.Target }
-        $normalizedTarget = if ($rawTarget) { [System.IO.Path]::GetFullPath($rawTarget).TrimEnd('\') } else { "" }
+        if ($isReparse) {
+            $rawTarget = if ($item.Target -is [array]) { $item.Target[0] } else { [string]$item.Target }
+            $normalizedExisting = if ($rawTarget) { [System.IO.Path]::GetFullPath($rawTarget).TrimEnd('\') } else { "" }
 
-        if ($normalizedTarget -ieq $normalizedGemini) {
-            Write-Host "Junction do Claude Code ja esta sincronizada: '$claudeSkills' -> '$geminiSkills'" -ForegroundColor Cyan
-            return
+            if ($normalizedExisting -ieq $normalizedTargetPath) {
+                Write-Host "Junction ($Label) ja esta sincronizada: '$LinkPath' -> '$TargetPath'" -ForegroundColor Cyan
+                return $true
+            }
+
+            Write-Host "Atualizando Junction ($Label) em '$LinkPath' (apontava para '$rawTarget')..." -ForegroundColor Yellow
+            [System.IO.Directory]::Delete($LinkPath)
         }
-
-        Write-Host "Atualizando Junction existente em '$claudeSkills' (apontava para '$rawTarget')..." -ForegroundColor Yellow
-        [System.IO.Directory]::Delete($claudeSkills)
+        else {
+            $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+            $backupName = "skills.bak_$timestamp"
+            try {
+                Rename-Item -LiteralPath $LinkPath -NewName $backupName -ErrorAction Stop
+                Write-Host "Pasta fisica ($Label) movida para backup: '$(Join-Path $parentDir $backupName)'" -ForegroundColor Yellow
+            }
+            catch {
+                Write-Warning "Nao foi possivel mover '$LinkPath' ($Label) para '$backupName' (pasta bloqueada por processo ativo). Feche o $Label e execute 'pwsh -File .\install.ps1' novamente. Detalhe: $($_.Exception.Message)"
+                return $false
+            }
+        }
     }
-    else {
-        $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-        $backupName = "skills.bak_$timestamp"
-        try {
-            Rename-Item -LiteralPath $claudeSkills -NewName $backupName -ErrorAction Stop
-            Write-Host "Pasta fisica existente movida para backup: '$(Join-Path $claudeDir $backupName)'" -ForegroundColor Yellow
-        }
-        catch {
-            Write-Error "Nao foi possivel mover '$claudeSkills' para '$backupName' (pasta provavelmente bloqueada pelo Claude Desktop/Claude Code ou watcher ativo). Feche o Claude e execute 'pwsh -File .\install.ps1' novamente. Detalhe: $($_.Exception.Message)"
-            exit 1
+
+    New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath | Out-Null
+    Write-Host "Junction ($Label) criada com sucesso: '$LinkPath' -> '$TargetPath'" -ForegroundColor Green
+    return $true
+}
+
+$alwaysTargets = @(
+    @{ Label = "Universal (.agents)"; Path = (Join-Path $env:USERPROFILE ".agents\skills") },
+    @{ Label = "Claude Code";       Path = (Join-Path $env:USERPROFILE ".claude\skills") },
+    @{ Label = "Codex";             Path = (Join-Path $env:USERPROFILE ".codex\skills") }
+)
+
+$optionalTargets = @(
+    @{ Label = "Cursor";         Parent = (Join-Path $env:USERPROFILE ".cursor");            Path = (Join-Path $env:USERPROFILE ".cursor\skills") },
+    @{ Label = "GitHub Copilot"; Parent = (Join-Path $env:USERPROFILE ".copilot");           Path = (Join-Path $env:USERPROFILE ".copilot\skills") },
+    @{ Label = "OpenCode";       Parent = (Join-Path $env:USERPROFILE ".config\opencode");   Path = (Join-Path $env:USERPROFILE ".config\opencode\skills") },
+    @{ Label = "Windsurf";       Parent = (Join-Path $env:USERPROFILE ".codeium\windsurf");  Path = (Join-Path $env:USERPROFILE ".codeium\windsurf\skills") }
+)
+
+$hasError = $false
+foreach ($t in $alwaysTargets) {
+    if (-not (Sync-SkillsJunction -Label $t.Label -LinkPath $t.Path -TargetPath $geminiSkills)) {
+        $hasError = $true
+    }
+}
+
+foreach ($t in $optionalTargets) {
+    if ($All -or (Test-Path -LiteralPath $t.Parent)) {
+        if (-not (Sync-SkillsJunction -Label $t.Label -LinkPath $t.Path -TargetPath $geminiSkills)) {
+            $hasError = $true
         }
     }
 }
 
-New-Item -ItemType Junction -Path $claudeSkills -Target $geminiSkills | Out-Null
-Write-Host "Junction criada com sucesso: '$claudeSkills' -> '$geminiSkills'" -ForegroundColor Green
+if ($hasError) {
+    exit 1
+}

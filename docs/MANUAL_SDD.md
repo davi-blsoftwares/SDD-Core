@@ -1,4 +1,4 @@
-# Manual Tecnico — SDD (Antigravity Orchestrator & Claude Code)
+# Manual Tecnico — SDD (Multi-Harness: Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode & Windsurf)
 
 Guia operacional completo do ecossistema **SDD**: desenvolvimento orientado a especificacoes com **baixo consumo de tokens**, **divisao Neon Planejador + Hydrogen Executor**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture**.
 
@@ -19,7 +19,8 @@ Ao executar o instalador da sua plataforma:
 
 Todos sincronizam:
 - **Fonte unica instalada:** `~/.gemini/config/skills/sdd-*`
-- **Claude Code (Junction/Symlink):** `~/.claude/skills` -> aponta diretamente para `~/.gemini/config/skills` (com backup automatico `skills.bak_YYYYMMDD_HHMMSS` caso exista pasta fisica previa).
+- **Sempre sincronizados (Junction/Symlink):** `~/.agents/skills` (padrao universal), `~/.claude/skills` (Claude Code) e `~/.codex/skills` (Codex).
+- **Auto-detectados (ou forcar com `-All` / `--all`):** `~/.cursor/skills` (Cursor), `~/.copilot/skills` (GitHub Copilot), `~/.config/opencode/skills` (OpenCode) e `~/.codeium/windsurf/skills` (Windsurf), com backup automatico `skills.bak_YYYYMMDD_HHMMSS` caso exista pasta fisica previa.
 
 ---
 
@@ -40,7 +41,7 @@ Todos sincronizam:
 
 ## 3. Anatomia e Uso das 5 Skills
 
-| Skill | Gatilho (Antigravity / Claude Code) | Responsabilidade Principal | Saida / Estado |
+| Skill | Gatilho (Antigravity / Claude Code / Codex) | Responsabilidade Principal | Saida / Estado |
 | :--- | :--- | :--- | :--- |
 | **`sdd-app`** | `Use sdd-app para <app>` / `/sdd-app` | Gera `APP_MAP.md` (visao, stack, Shared Kernel, tabela `MOD_01..MOD_XX`, roadmap) e inicializa `SDD_STATE.md`. | `APP_MAP: [ok]`, modulos `[pendente]`, **PARADA**. |
 | **`sdd-plan`** | `Use sdd-plan para <alvo>` / `/sdd-plan` | Gera `SPEC.md` ou `MOD_XX.spec.md` com contratos `[ADDED/MODIFIED/REMOVED]`, `[DB-DELTA]`, `[LEGACY-SOURCE]`, regras `SE..ENTAO` e Context Slices. | `[spec]` no `SDD_STATE.md`, **PARADA** sem tocar em codigo. |
