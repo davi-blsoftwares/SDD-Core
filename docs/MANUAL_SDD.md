@@ -29,6 +29,7 @@ Todos sincronizam:
 1. **Tetos Rigidos de Tamanho:**
    - `SDD_STATE.md`: maximo **35 linhas** (mantem apenas ativos + ultimos 10 concluidos).
    - `SPEC.md` (changes/bugfix): maximo **120 linhas**.
+   - `PRD.md` (produto/feature estrategica): maximo **150 linhas**.
    - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos e 65 linhas cada).
    - `APP_MAP.md`: maximo **160 linhas**.
 2. **Leitura Cirurgica (Zero Varredura Global):** Planejamento le apenas arquivos `@` (e `docs/sdd/CONSTITUTION.md`, se existir); execucao e revisao leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
@@ -39,10 +40,11 @@ Todos sincronizam:
 
 ---
 
-## 3. Anatomia e Uso das 5 Skills
+## 3. Anatomia e Uso das 6 Skills
 
 | Skill | Gatilho (Antigravity / Claude Code / Codex) | Responsabilidade Principal | Saida / Estado |
 | :--- | :--- | :--- | :--- |
+| **`sdd-prd`** *(opcional)* | `Use sdd-prd para <produto/feature>` / `/sdd-prd` / `$sdd-prd` | *Grilling* de premissas, escopo v1 vs. fora, `US-01..US-0N` com `SE..ENTAO` e trade-offs. | `PRD.md` + `[prd ok]`, **PARADA**. |
 | **`sdd-app`** | `Use sdd-app para <app>` / `/sdd-app` | Gera `APP_MAP.md` (visao, stack, Shared Kernel, tabela `MOD_01..MOD_XX`, roadmap) e inicializa `SDD_STATE.md`. | `APP_MAP: [ok]`, modulos `[pendente]`, **PARADA**. |
 | **`sdd-plan`** | `Use sdd-plan para <alvo>` / `/sdd-plan` | Gera `SPEC.md` ou `MOD_XX.spec.md` com contratos `[ADDED/MODIFIED/REMOVED]`, `[DB-DELTA]`, `[LEGACY-SOURCE]`, regras `SE..ENTAO` e Context Slices. | `[spec]` no `SDD_STATE.md`, **PARADA** sem tocar em codigo. |
 | **`sdd-exec`** | `Use sdd-exec em <alvo>` / `/sdd-exec` | TDD estrito (testes primeiro -> codigo minimo -> validacao, max. 2 ciclos). Bloqueia em <= 5 linhas se houver conflito fora do slice. | `[exec ok]` ou `M0X [ok]`, **PARADA**. |
@@ -51,7 +53,7 @@ Todos sincronizam:
 
 ### Fluxo Completo Padrao
 ```text
-sdd-app (se app novo) -> sdd-plan -> sdd-exec -> sdd-review -> sdd-archive
+sdd-prd (opcional) -> sdd-app (se app novo) -> sdd-plan -> sdd-exec -> sdd-review -> sdd-archive
 ```
 
 ---
@@ -81,12 +83,12 @@ Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao ri
 | **Bug simples** (causa clara, 1-2 arquivos) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Nao | Nao |
 | **Bug complexo** (regras de negocio, legado ou risco de regressao) | `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Nao |
 | **Nova funcionalidade simples** (<= 4 arquivos, escopo claro) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
-| **Nova funcionalidade complexa** (muda API, `[DB-DELTA]` ou regra critica) | `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`egm-brainstorm` se vaga) |
+| **Nova funcionalidade complexa** (muda API, `[DB-DELTA]` ou regra critica) | `sdd-prd` (se aberta) -> `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`egm-brainstorm` se vaga) |
 | **Novo modulo simples** (<= 4 arquivos, poucas dependencias) | `sdd-plan` (`MOD_XX.spec.md`) -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
 | **Novo modulo complexo** (Clean Arch, > 4 arquivos, slices `M01..M05`) | `sdd-plan` -> `sdd-exec` (por slice) -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`egm-review` se critico) |
 | **Novo app simples** (MVP pequeno, 1-2 modulos, escopo fechado) | `sdd-app` -> `sdd-exec` (Fase 0) -> `sdd-plan` + `sdd-exec` -> `sdd-archive` | Nao | Nao |
-| **Novo app medio** (3-6 modulos, banco + UI/API, regras moderadas) | `sdd-app` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Nao |
-| **Novo app complexo** (multi-modulo, alto risco, escopo aberto, multi-target) | `egm-brainstorm` -> `sdd-app` -> `egm-review` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Sim (`brainstorm`, `review`, `drift`) |
+| **Novo app medio** (3-6 modulos, banco + UI/API, regras moderadas) | `sdd-prd` (opcional) -> `sdd-app` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Nao |
+| **Novo app complexo** (multi-modulo, alto risco, escopo aberto, multi-target) | `sdd-prd` -> `sdd-app` -> `egm-review` (opcional) -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`brainstorm`, `review`, `drift`) |
 
 ### Regra de Bolso por Cenario
 - **Acoes Diretas:** Se a mudanca cabe em 1 linha sem risco de quebrar contratos (ex.: ajustar texto, cor, log), **nao abra SPEC** — va direto ao codigo.
@@ -100,9 +102,9 @@ Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao ri
 
 ## 6. SDD vs. EGM: Vantagens, Desvantagens e Integracao
 
-**Nao e necessario ter o EGM instalado.** As 5 skills **SDD** sao 100% independentes e funcionam sozinhas no Antigravity e no Claude Code. O **EGM (Elephant-Goldfish Model)** e apenas um complemento opcional para quem quiser usar pontualmente ideacao aberta (`/egm:egm-brainstorm`), geracao de READMEs em massa (`/egm:egm-bootstrap`) ou auditoria de drift no repositorio inteiro (`/egm:egm-drift-report`). Trabalhar sem o EGM ativo economiza tokens, pois evita carregar os 10 subagentes `egm-*` no contexto de toda conversa.
+**Nao e necessario ter o EGM instalado.** As 6 skills **SDD** sao 100% independentes e funcionam sozinhas no Antigravity, Claude Code, Codex e demais harnesses. A skill `sdd-prd` ja cobre descoberta e *Grilling* de produto sem precisar ativar o EGM. O **EGM (Elephant-Goldfish Model)** e apenas um complemento opcional para quem quiser usar pontualmente ideacao aberta (`/egm:egm-brainstorm`), geracao de READMEs em massa (`/egm:egm-bootstrap`) ou auditoria de drift no repositorio inteiro (`/egm:egm-drift-report`). Trabalhar sem o EGM ativo economiza tokens, pois evita carregar os 10 subagentes `egm-*` no contexto de toda conversa.
 
-| Dimensao | SDD (5 Skills) | EGM (Plugin) |
+| Dimensao | SDD (6 Skills) | EGM (Plugin) |
 | :--- | :--- | :--- |
 | **Vantagens** | • **Economia extrema de tokens** (tetos rigidos, Context Slices fechados, modo silencioso).<br>• **Divisao Neon + Hydrogen** nativa no Antigravity Orchestrator e sincronizada via Junction no Claude Code.<br>• **Execucao cirurgica com TDD estrito** (`sdd-exec`), contratos tipados e `[DB-DELTA]`.<br>• **Zero peso fixo no prompt** de subagentes extras. | • **Excelente para ideias vagas** (`/egm:egm-brainstorm` explora trade-offs e premissas).<br>• **Revisao profunda com olhos frescos** (`/egm:egm-review` roda 5 estagios e 10 personas).<br>• **Ferramentas de documentacao/auditoria** (`/egm:egm-bootstrap` para READMEs e `/egm:egm-drift-report` para drift codigo vs. docs). |
 | **Desvantagens** | • **Nao faz ideacao aberta longa** (Passo 0 limita a 3-5 perguntas).<br>• **`sdd-review` e focado em conformidade do slice** (mais rapido e barato, menos exaustivo que os 5 estagios do EGM).<br>• **Nao gera READMEs em massa** nem audita drift do repositorio inteiro. | • **Nao escreve codigo nem executa TDD** (para na aprovacao do design doc).<br>• **Alto consumo de tokens e latencia** (design docs extensos + 10 subagentes `egm-*` no contexto).<br>• **Overkill para bugs e features diarias**. |
@@ -119,11 +121,14 @@ seu-projeto/
 └── docs/
     └── sdd/
         ├── CONSTITUTION.md                 # (Opcional) Invariantes imutaveis do repo (<= 30 linhas)
+        ├── PRD.md                          # (Opcional) PRD executavel do produto (<= 150 linhas)
         ├── APP_MAP.md                      # Mapa macro + Shared Kernel + modulos + roadmap
         ├── SPECS_INDEX.md                  # Indice consolidado (1-3 linhas por entrega)
         ├── MOD_XX.spec.md                  # Contrato + Context Slices do modulo ativo
         ├── changes/
-        │   └── <slug>/SPEC.md              # Delta Spec de feature ou bugfix ativo
+        │   └── <slug>/
+        │       ├── PRD.md                  # (Opcional) PRD de feature estrategica
+        │       └── SPEC.md                 # Delta Spec de feature ou bugfix ativo
         └── archive/
             ├── MOD_XX.spec.md              # Modulos concluidos
             └── YYYY-MM-DD-<slug>/          # Changes arquivadas

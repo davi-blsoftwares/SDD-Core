@@ -12,6 +12,7 @@ Projeta o mapa arquitetural ultra-enxuto de um aplicativo modular (`docs/sdd/APP
 - **Executor (Hydrogen):** Grave `docs/sdd/APP_MAP.md` e `SDD_STATE.md` no disco exatamente como especificados.
 
 ## Passo 0: Entrevista Rapida (Quando o Escopo Vier Incompleto)
+- Se `docs/sdd/PRD.md` for fornecido via `@`, pule a entrevista e derive modulos e criterios diretamente das `US-01..US-0N` e regras `SE ... ENTAO` do PRD.
 - Se o usuario informar apenas o nome ou uma ideia vaga, NAO gere o `APP_MAP.md` ainda.
 - Faca no maximo 5 perguntas curtas e numeradas sobre: (1) Entradas/Saidas principais, (2) Regras de negocio criticas, (3) Modulos obrigatorios na v1, (4) O que fica fora da v1 e (5) Stack e alvos de compilacao (ex.: `net10.0-windows`, multi-target `net48;net10.0-windows`, TypeScript/Node.js, banco).
 - Assim que respondido (ou se o escopo ja veio completo), gere e grave os artefatos imediatamente.

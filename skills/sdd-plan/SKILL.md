@@ -15,6 +15,7 @@ Cria especificacoes tecnicas ultra-compactas baseadas em contratos tipados e Con
 - **Executor (Hydrogen):** Grave apenas a SPEC alvo e o `SDD_STATE.md` no disco.
 
 ## Passo 0: Entrevista Rapida (Quando Houver Ambiguidade)
+- Se `PRD.md` for fornecido via `@`, pule a entrevista e derive contratos e deltas diretamente das `US-01..US-0N` e criterios `SE ... ENTAO` do PRD.
 - Se o pedido vier generico sem arquivos alvo, impacto em assinaturas ou casos de borda, faca no maximo **3 perguntas** curtas e numeradas (ate **4** para modulo novo) antes de gerar a SPEC.
 - Se o escopo ja estiver objetivo ou coberto pelo `APP_MAP.md`, pule as perguntas e gere o arquivo diretamente.
 

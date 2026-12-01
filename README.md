@@ -1,6 +1,6 @@
 # SDD — Spec-Driven Development Multi-Harness
 
-> **5 skills cirurgicas. Fluxo unificado para Antigravity Orchestrator, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf.**
+> **6 skills cirurgicas (`sdd-prd` opcional + 5 core). Fluxo unificado para Antigravity Orchestrator, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf.**
 > Motor ultra-enxuto de **Spec-Driven Development (SDD)** com **contratos tipados**, **Context Slices fechados**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture** sem desperdicio de tokens.
 
 ---
@@ -47,10 +47,11 @@ Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [b
 
 ---
 
-## Matriz das 5 Skills (Antigravity & Claude Code)
+## Matriz das 6 Skills (Antigravity, Claude Code & Codex)
 
 | Skill | Papel | Artefato / Acao | Antigravity Orchestrator | Claude Code / Codex |
 | :--- | :--- | :--- | :--- | :--- |
+| **`sdd-prd`** *(opcional)* | PRD executavel com *Grilling*, historias `US-01..US-0N` e criterios `SE..ENTAO` | `docs/sdd/PRD.md` ou `changes/<slug>/PRD.md` (<= 150 linhas) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-prd` / `$sdd-prd` |
 | **`sdd-app`** | Mapa macro, Shared Kernel, modulos e roadmap | `docs/sdd/APP_MAP.md` (<= 160 linhas) + `SDD_STATE.md` | Neon (`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-app` / `$sdd-app` |
 | **`sdd-plan`** | Delta Specs, modulos (`MOD_XX`), `[DB-DELTA]`, `[LEGACY-SOURCE]` e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` (<= 120) ou `MOD_XX.spec.md` (<= 150) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-plan` / `$sdd-plan` |
 | **`sdd-exec`** | Implementacao TDD estrita no Context Slice + build/teste (max. 2 ciclos) | Codigo + Testes + `SDD_STATE.md` (`[exec ok]`) | Hydrogen (`Low`) executa silenciosamente e **para** | `/sdd-exec` / `$sdd-exec` |
@@ -62,11 +63,12 @@ Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [b
 ## Fluxo Completo
 
 ```text
-1. App (opcional) : sdd-app     -> docs/sdd/APP_MAP.md + SDD_STATE.md   [PARADA]
-2. Planejar       : sdd-plan    -> SPEC.md ou MOD_XX.spec.md            [PARADA]
-3. Executar (TDD) : sdd-exec    -> Testes RED->GREEN + [exec ok]        [PARADA]
-4. Auditar        : sdd-review  -> Somente-leitura + [review ok|fix]    [PARADA]
-5. Arquivar       : sdd-archive -> SPECS_INDEX.md + docs/sdd/archive/   [PARADA]
+0. Produto (opcional) : sdd-prd     -> PRD.md (Grilling + US-01..US-0N)        [PARADA]
+1. App (opcional)     : sdd-app     -> docs/sdd/APP_MAP.md + SDD_STATE.md     [PARADA]
+2. Planejar           : sdd-plan    -> SPEC.md ou MOD_XX.spec.md              [PARADA]
+3. Executar (TDD)     : sdd-exec    -> Testes RED->GREEN + [exec ok]          [PARADA]
+4. Auditar            : sdd-review  -> Somente-leitura + [review ok|fix]      [PARADA]
+5. Arquivar           : sdd-archive -> SPECS_INDEX.md + docs/sdd/archive/     [PARADA]
 ```
 
 > Cada skill termina em uma **Regra Critica de Parada**: nenhuma etapa dispara a proxima automaticamente, garantindo controle humano e consumo previsivel de tokens.
