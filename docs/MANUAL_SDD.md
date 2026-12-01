@@ -11,10 +11,15 @@ Configure em **`Settings > Models > Orchestrator Settings`**:
 - **Planner (Planejador):** `Gemini 4 Neon` — `Medium` (padrao diario) ou `High` (apps novos, modulos complexos ou extracao de legado).
 - **Executor:** `Gemini 4 Hydrogen` — `Low` (gravacao de arquivos, `sdd-exec`, build/testes, `sdd-archive` e Git).
 
-### Caminhos e Sincronizacao com Claude Code
-Ao executar `pwsh -File .\install.ps1`:
-- **Fonte unica instalada:** `%USERPROFILE%\.gemini\config\skills\sdd-*`
-- **Claude Code (Junction):** `%USERPROFILE%\.claude\skills` -> aponta diretamente para `%USERPROFILE%\.gemini\config\skills` (com backup automatico `skills.bak_YYYYMMDD_HHMMSS` caso exista pasta fisica previa).
+### Caminhos e Instalacao Multiplataforma
+Ao executar o instalador da sua plataforma:
+- **Windows 11 (PowerShell 7):** `pwsh -File .\install.ps1`
+- **Linux / macOS (Bash):** `chmod +x install.sh && ./install.sh`
+- **npm / npx (Node >= 18):** `npx github:davi-blsoftwares/SDD-Core` ou `npm run install:skills`
+
+Todos sincronizam:
+- **Fonte unica instalada:** `~/.gemini/config/skills/sdd-*`
+- **Claude Code (Junction/Symlink):** `~/.claude/skills` -> aponta diretamente para `~/.gemini/config/skills` (com backup automatico `skills.bak_YYYYMMDD_HHMMSS` caso exista pasta fisica previa).
 
 ---
 
@@ -25,9 +30,11 @@ Ao executar `pwsh -File .\install.ps1`:
    - `SPEC.md` (changes/bugfix): maximo **120 linhas**.
    - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos e 65 linhas cada).
    - `APP_MAP.md`: maximo **160 linhas**.
-2. **Leitura Cirurgica (Zero Varredura Global):** Planejamento le apenas arquivos `@`; execucao e revisao leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
-3. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.
-4. **Modo Silencioso:** `sdd-exec`, `sdd-review` e `sdd-archive` respondem apenas com blocos compactos de status.
+2. **Leitura Cirurgica (Zero Varredura Global):** Planejamento le apenas arquivos `@` (e `docs/sdd/CONSTITUTION.md`, se existir); execucao e revisao leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
+3. **Pre-checagem RPI & Travas Anti-Atalhos:** `sdd-plan` exige validar simbolos reais antes de redigir contratos; `sdd-exec` bloqueia implementacao antes do teste `RED`, `Skip` de testes ou edicoes fora do slice.
+4. **Paralelismo Seguro (`[P]`):** Micro-passos `M01..M05` com arquivos 100% disjuntos podem receber `[P]` (sweet spot: 2-3 slices em paralelo).
+5. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.
+6. **Modo Silencioso:** `sdd-exec`, `sdd-review` e `sdd-archive` respondem apenas com blocos compactos de status.
 
 ---
 
@@ -92,7 +99,7 @@ Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao ri
 
 ## 6. SDD vs. EGM: Vantagens, Desvantagens e Integracao
 
-O **SDD** e o **EGM (Elephant-Goldfish Model)** resolvem problemas complementares: o **SDD** e o motor diario de especificacao enxuta + execucao TDD; o **EGM** entra **sob demanda** para ideacao aberta, revisao multi-agente pesada e auditoria de documentacao.
+**Nao e necessario ter o EGM instalado.** As 5 skills **SDD** sao 100% independentes e funcionam sozinhas no Antigravity e no Claude Code. O **EGM (Elephant-Goldfish Model)** e apenas um complemento opcional para quem quiser usar pontualmente ideacao aberta (`/egm:egm-brainstorm`), geracao de READMEs em massa (`/egm:egm-bootstrap`) ou auditoria de drift no repositorio inteiro (`/egm:egm-drift-report`). Trabalhar sem o EGM ativo economiza tokens, pois evita carregar os 10 subagentes `egm-*` no contexto de toda conversa.
 
 | Dimensao | SDD (5 Skills) | EGM (Plugin) |
 | :--- | :--- | :--- |
@@ -110,6 +117,7 @@ seu-projeto/
 ├── SDD_STATE.md                            # Estado vivo ultra-compacto (<= 35 linhas)
 └── docs/
     └── sdd/
+        ├── CONSTITUTION.md                 # (Opcional) Invariantes imutaveis do repo (<= 30 linhas)
         ├── APP_MAP.md                      # Mapa macro + Shared Kernel + modulos + roadmap
         ├── SPECS_INDEX.md                  # Indice consolidado (1-3 linhas por entrega)
         ├── MOD_XX.spec.md                  # Contrato + Context Slices do modulo ativo

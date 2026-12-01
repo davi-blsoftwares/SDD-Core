@@ -20,6 +20,7 @@ Consolida o historico permanente de uma change (`docs/sdd/changes/<slug>/`) ou m
 3. **Arquivo Frio (`docs/sdd/archive/`):**
    - **Change:** mova a pasta `docs/sdd/changes/<slug>/` para `docs/sdd/archive/<YYYY-MM-DD>-<slug>/`.
    - **Modulo:** mova `docs/sdd/MOD_XX.spec.md` para `docs/sdd/archive/MOD_XX.spec.md`.
+   - *(Nota: `docs/sdd/CONSTITUTION.md` e permanente e nunca deve ser movido para `docs/sdd/archive/`).*
 4. **Compactacao do `SDD_STATE.md` (max. 35 linhas):**
    - Remova o item da secao `Ativos`, adicione-o em `Concluidos` (mantendo no maximo os **ultimos 10 concluidos**) e atualize `Proximo Passo`.
 

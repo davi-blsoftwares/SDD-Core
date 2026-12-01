@@ -17,18 +17,32 @@ O ecossistema separa **raciocinio arquitetural** de **execucao mecanica** para m
 
 ---
 
-## Instalacao no Windows 11 (PowerShell 7)
+## Instalacao Multiplataforma (Windows, Linux, macOS & npm)
 
+### Windows 11 (PowerShell 7)
 ```powershell
 git clone https://github.com/davi-blsoftwares/SDD-Core.git
 cd SDD-Core
 pwsh -File .\install.ps1
 ```
 
-O script [install.ps1](install.ps1) executa automaticamente:
-- Copia `skills/sdd-*` para `%USERPROFILE%\.gemini\config\skills` (sobrescrevendo versoes antigas).
-- Cria uma **Junction** em `%USERPROFILE%\.claude\skills` apontando para `%USERPROFILE%\.gemini\config\skills`.
-- Se `%USERPROFILE%\.claude\skills` ja existir como pasta fisica, faz backup automatico em `skills.bak_YYYYMMDD_HHMMSS` antes de criar a Junction.
+### Linux / macOS (Bash)
+```bash
+git clone https://github.com/davi-blsoftwares/SDD-Core.git
+cd SDD-Core
+chmod +x install.sh && ./install.sh
+```
+
+### npm / npx (Qualquer Sistema, Node >= 18)
+```bash
+npx github:davi-blsoftwares/SDD-Core
+# ou localmente no repositorio:
+npm run install:skills
+```
+
+Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [bin/install.js](bin/install.js)) executam o mesmo fluxo:
+- Copiam `skills/sdd-*` para `~/.gemini/config/skills` (sobrescrevendo versoes antigas e removendo `sdd-core-*` legadas).
+- Sincronizam `~/.claude/skills` via **Junction** (Windows) ou **Symlink** (Linux/macOS) apontando para `~/.gemini/config/skills`, com backup automatico (`skills.bak_YYYYMMDD_HHMMSS`) caso exista pasta fisica previa.
 
 ---
 
@@ -55,9 +69,13 @@ O script [install.ps1](install.ps1) executa automaticamente:
 ```
 
 > Cada skill termina em uma **Regra Critica de Parada**: nenhuma etapa dispara a proxima automaticamente, garantindo controle humano e consumo previsivel de tokens.
+>
+> **Diferenciais incluidos:** suporte opcional a `docs/sdd/CONSTITUTION.md` (<= 30 linhas com invariantes do projeto), pre-checagem RPI contra assinaturas alucinadas, tag `[P]` para slices paralelos disjuntos, travas anti-atalhos TDD (`Red Flags`) e deteccao de *Scope Creep* via `git diff` pre-PR.
 
 ---
 
 ## Documentacao Completa
+
+> **Sobre o EGM:** O plugin **EGM nao e obrigatorio**. As 5 skills SDD sao 100% independentes e funcionam sozinhas. Use o EGM apenas de forma opcional quando precisar de `/egm:egm-brainstorm`, `/egm:egm-bootstrap` ou `/egm:egm-drift-report` (trabalhar sem ele ativo economiza tokens por nao carregar os 10 subagentes `egm-*` em toda conversa).
 
 - **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Configuracao do Antigravity Orchestrator, guia de cenarios praticos (app simples/medio/complexo, modulo, feature, bugfix, acoes diretas), integracao/comparativo com o plugin **EGM** e estrutura de pastas.

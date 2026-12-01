@@ -12,7 +12,13 @@ Executa um unico passo SDD (`docs/sdd/changes/<slug>/SPEC.md` ou bloco `M0X` de 
   1. `SDD_STATE.md`
   2. A `SPEC.md` (ou apenas o bloco `M0X` em `MOD_XX.spec.md`)
   3. Os arquivos listados no `Context Slice` (+ `[LEGACY-SOURCE]`, se declarado na SPEC)
-- **PROIBIDO** explorar pastas, ler o mapa global ou refatorar arquivos fora do `Context Slice`.
+- **PROIBIDO** explorar pastas, ler o mapa global ou refatorar arquivos fora do `Context Slice`. *(Slices marcados com `[P]` podem rodar em paralelo sem tocar arquivos de slices irmaos).*
+
+## Red Flags / Anti-Atalhos (Travas Obrigatorias)
+- **Proibido** escrever codigo de producao antes de o teste `RED` existir.
+- **Proibido** silenciar/pular teste (`Skip`, mock falso, comentar `Assert`) para forcar `PASS`.
+- **Proibido** aproveitar para refatorar ou melhorar qualquer arquivo fora do `Context Slice`.
+- **Proibido** continuar apos o 2o ciclo de erro sem acionar a Regra de Bloqueio.
 
 ## Ciclo TDD & Implementacao
 1. **Testes Primeiro (`RED`):** Crie/atualize primeiro o arquivo de teste unitario transformando cada regra `SE <condicao> ENTAO <acao/erro>` em `Assert` explicito + todos os casos *Golden Master* de `[LEGACY-SOURCE]` (se houver). *(Passos puramente declarativos de DTOs/Interfaces dispensam teste dedicado).*

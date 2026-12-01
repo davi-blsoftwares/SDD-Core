@@ -10,7 +10,8 @@ Cria especificacoes tecnicas ultra-compactas baseadas em contratos tipados e Con
 - **Modulo novo (`APP_MAP.md`):** `docs/sdd/MOD_XX.spec.md` (max. 150 linhas).
 
 ## Fluxo Orchestrator (Neon Planejador + Hydrogen Executor)
-- **Planejador (Neon):** Leia **apenas** os arquivos referenciados com `@` (zero varredura global). Entregue o conteudo integral da SPEC e a atualizacao do `SDD_STATE.md` (max. 35 linhas) prontos para gravacao.
+- **Planejador (Neon):** Leia **apenas** os arquivos referenciados com `@` (e `docs/sdd/CONSTITUTION.md`, se existir — zero varredura global). Entregue o conteudo integral da SPEC e a atualizacao do `SDD_STATE.md` (max. 35 linhas) prontos para gravacao.
+- **Pre-checagem RPI (Zero Assinatura Alucinada):** Antes de redigir `[MODIFIED]`/`[REMOVED]`, valide os simbolos reais nos arquivos `@` fornecidos; se faltar a definicao de algum tipo/interface referenciado, **PARE** e peca o arquivo exato em vez de inferir assinaturas.
 - **Executor (Hydrogen):** Grave apenas a SPEC alvo e o `SDD_STATE.md` no disco.
 
 ## Passo 0: Entrevista Rapida (Quando Houver Ambiguidade)
@@ -33,7 +34,7 @@ Cria especificacoes tecnicas ultra-compactas baseadas em contratos tipados e Con
    - Bullets curtos no formato `SE <condicao> ENTAO <acao/erro>` (cada linha virara um `Assert` no TDD).
 6. **Context Slices TDD & Validacao:**
    - **Ate 4 arquivos** (codigo + teste): informe o comando exato de build/teste e assercoes objetivas.
-   - **Mais de 4 arquivos:** divida em micro-passos atomicos `M01..M05` (max. 4 arquivos e max. 65 linhas por passo), cada um autocontido com `Arquivos (Codigo)`, `Arquivo (Teste TDD)`, `Context Slice` fechado (zero leitura global) e comando de `Validacao`.
+   - **Mais de 4 arquivos:** divida em micro-passos atomicos `M01..M05` (max. 4 arquivos e max. 65 linhas por passo), cada um autocontido com `Arquivos (Codigo)`, `Arquivo (Teste TDD)`, `Context Slice` fechado (zero leitura global) e comando de `Validacao`. Marque com `[P]` (ex.: `M02 [P]`, `M03 [P]`) apenas slices com arquivos 100% disjuntos (sweet spot: max. 2-3 em paralelo).
 
 ## Atualizacao do `SDD_STATE.md` (max. 35 linhas)
 - Registre a change (`- CHG (<slug>): [spec]`) ou modulo (`- MOD_XX (<Nome>): [spec] | M01[ ] M02[ ]`) e aponte `Proximo Passo: sdd-exec <alvo>`.

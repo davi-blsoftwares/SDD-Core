@@ -1,0 +1,23 @@
+{
+  "name": "sdd-skills",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight Spec-Driven Development (SDD) skills for Antigravity Orchestrator and Claude Code",
+  "bin": {
+    "sdd-skills": "./bin/install.js"
+  },
+  "scripts": {
+    "install:skills": "node ./bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "install.ps1",
+    "install.sh",
+    "README.md",
+    "docs/MANUAL_SDD.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

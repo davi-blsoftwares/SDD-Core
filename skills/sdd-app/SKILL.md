@@ -17,7 +17,7 @@ Projeta o mapa arquitetural ultra-enxuto de um aplicativo modular (`docs/sdd/APP
 - Assim que respondido (ou se o escopo ja veio completo), gere e grave os artefatos imediatamente.
 
 ## Estrutura Obrigatoria (`docs/sdd/APP_MAP.md`, max. 160 linhas)
-1. **Visao & Stack (max. 10 linhas):** Objetivo em 1 frase, plataformas, linguagens/TFMs exatos, persistencia e fora de escopo v1.
+1. **Visao & Stack (max. 10 linhas):** Objetivo em 1 frase, plataformas, linguagens/TFMs exatos, persistencia e fora de escopo v1. *(Opcional: se o projeto possuir `docs/sdd/CONSTITUTION.md` <= 30 linhas com invariantes imutaveis de stack, seguranca, erros ou libs proibidas, referencie-o sem duplicar regras).*
 2. **Arquitetura & Shared Kernel:** Camadas Clean Architecture (`Domain` <- `Application` <- `Infrastructure/Presentation`), tipos base, IDs, eventos e interfaces comuns em assinaturas reais.
 3. **Tabela de Modulos (`MOD_01..MOD_XX`):** `Ordem | ID | Modulo | Responsabilidade Unica | Depende de | Expoe | Status` (iniciando todos com `[pendente]`).
 4. **Modelo de Dados Global:** Entidades principais, PK/FK e indices criticos em schema enxuto.
