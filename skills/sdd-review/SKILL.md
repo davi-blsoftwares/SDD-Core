@@ -1,29 +1,33 @@
 ---
 name: sdd-review
-description: Revisao critica enxuta com olhos frescos (padrao Goldfish) de especificacoes SDD (APP_MAP.md, SPEC.md ou MOD_XX.spec.md) usando subagente isolado sem vies da conversa anterior. Use antes do sdd-exec para detectar pontos cegos, contratos ambiguos, riscos arquiteturais ou desalinhamento com o codigo existente.
+description: Auditoria somente-leitura de conformidade SDD entre SPEC/M0X, codigo implementado, testes TDD, DB-DELTA e fronteiras Clean Architecture para Antigravity Orchestrator e Claude Code. Use apos o sdd-exec (ou antes dele em SPECs criticas) para validar contratos sem editar codigo.
 ---
 
-# SDD Review (Goldfish Enxuto)
+# SDD Review
 
-Audita uma especificacao (`docs/sdd/APP_MAP.md`, `docs/sdd/MOD_XX.spec.md` ou `docs/sdd/changes/<slug>/SPEC.md`) usando **um unico subagente isolado ("Goldfish")** que NAO tem historico da conversa anterior, expondo premissas ocultas e falhas de contrato com minimo gasto de tokens.
+Executa uma auditoria **estritamente somente-leitura** sobre a entrega de um passo SDD, verificando fidelidade aos contratos, cobertura TDD e fronteiras arquiteturais.
 
-## Quando Usar
-- Apos gerar uma especificacao critica ou complexa com `sdd-app` ou `sdd-plan`, **antes** de rodar `sdd-exec`.
-- Pule em bugfixes triviais ou mudancas obvias de 1-2 arquivos para economizar tokens.
+## Escopo de Leitura Restrito (Somente Leitura)
+- Leia **apenas**:
+  1. `SDD_STATE.md`
+  2. A `SPEC.md` (ou bloco `M0X` de `MOD_XX.spec.md`)
+  3. Os arquivos listados no `Context Slice` (ou `git diff` restrito exclusivamente a esses arquivos)
+- **PROIBIDO** editar codigo de producao ou testes nesta etapa. O unico arquivo que pode ser gravado e o `SDD_STATE.md`.
 
-## Protocolo de Revisao (1 Subagente Isolado)
-1. **Delegacao Limpa:** Invoque um subagente somente-leitura (`research` ou equivalente isolado) passando **apenas**:
-   - O caminho exato da SPEC a revisar.
-   - Os arquivos de codigo/contratos citados diretamente na SPEC (e `ARCHITECTURE.md`, se existir).
-   - NUNCA envie resumo da conversa anterior nem justificativas do autor.
-2. **Checklist de 4 Lentes (Prompt do Subagente):**
-   - **Aderencia ao Codigo:** Os caminhos, assinaturas `[MODIFIED]`/`[REMOVED]`, dependencias e alvos da stack (TFMs/runtime) batem com o repositorio real?
-   - **Completude de Contratos & Dados:** Ha tipos indefinidos, `[DB-DELTA]` inconsistente, casos de borda sem regra `SE ... ENTAO` ou lacunas em `[LEGACY-SOURCE]`?
-   - **Simplicidade (YAGNI / Clean Arch):** Ha over-engineering, acoplamento indevido entre camadas ou codigo reutilizavel ignorado?
-   - **Prontidao para `sdd-exec`:** Cada Context Slice e autocontido (<= 4 arquivos) e testavel via TDD sem que o executor precise adivinhar decisoes?
-3. **Formato de Saida do Relatorio (Compacto, max. 40 linhas):**
-   - Liste apenas achados reais classificados como `[BLOQUEANTE]` (quebra build/contrato/teste) ou `[MELHORIA]` (opcional).
-   - Cada item em 1-2 linhas: `[SEVERIDADE] Secao/Arquivo -> Problema objetivo -> Correcao sugerida`.
-   - Se nao houver bloqueantes, encerre com `VEREDITO: APROVADO PARA sdd-exec`.
-4. **Resolucao:**
-   - Apresente os achados `[BLOQUEANTE]` ao usuario (ou aplique as correcoes aprovadas diretamente na SPEC) antes de liberar a execucao.
+## Checklist de Auditoria
+1. **Contratos & Deltas:** Todas as assinaturas `[ADDED]`, `[MODIFIED]` (`Antes -> Depois`) e `[REMOVED]` foram implementadas exatamente como especificadas, sem codigo extra fora do slice?
+2. **Asserts TDD vs. `SE ... ENTAO`:** Cada regra condicional `SE <condicao> ENTAO <acao/erro>` possui um `Assert` verificavel no teste unitario correspondente?
+3. **`[LEGACY-SOURCE]` & `[DB-DELTA]`:** Todos os casos *Golden Master* estao cobertos e o DDL/queries batem exatamente com o `[DB-DELTA]`?
+4. **Fronteiras Clean Architecture:** A direcao de dependencia (`Domain` <- `Application` <- `Infrastructure/Presentation`) e os alvos da stack foram respeitados sem acoplamento indevido?
+
+## Atualizacao do `SDD_STATE.md` & Veredito Compacto
+- Atualize **apenas** o `SDD_STATE.md` marcando `[review ok]` (se aprovado) ou `[review fix]` (se bloqueado) e definindo o `Proximo Passo`.
+- Emita somente o veredito compacto abaixo (max. 30 linhas) e **PARE IMEDIATAMENTE**:
+
+```text
+VEREDITO: APROVADO | BLOQUEADO (<slug ou MOD_XX/M0X>)
+[CRITICO] <arquivo/secao> -> <desvio objetivo> -> <acao corretiva>
+[MENOR] <arquivo/secao> -> <observacao opcional>
+SDD_STATE: <alvo> marcado [review ok] | [review fix]
+```
+*(Se nao houver achados, omita `[CRITICO]`/`[MENOR]` e mantenha apenas `VEREDITO: APROVADO` + `SDD_STATE`).*

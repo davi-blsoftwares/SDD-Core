@@ -1,87 +1,69 @@
-# Manual Tecnico — SDD
+# Manual Tecnico — SDD (Antigravity Orchestrator & Claude Code)
 
-Guia operacional completo do ecossistema **SDD**: desenvolvimento orientado a especificacoes com **baixo consumo de tokens**, **revisao critica Goldfish enxuta**, **TDD estrito** e **Clean Architecture**.
+Guia operacional completo do ecossistema **SDD**: desenvolvimento orientado a especificacoes com **baixo consumo de tokens**, **divisao Neon Planejador + Hydrogen Executor**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture**.
 
 ---
 
-## 1. Filosofia: Leveza e Economia de Tokens
+## 1. Configuracao do Ambiente (Windows 11)
 
-Agentes de IA degradam qualidade e aumentam custo quando recebem especificacoes longas em linguagem natural ou carregam dezenas de agentes no prompt. O **SDD** aplica cinco regras rigidas:
+### Antigravity Orchestrator
+Configure em **`Settings > Models > Orchestrator Settings`**:
+- **Planner (Planejador):** `Gemini 4 Neon` — `Medium` (padrao diario) ou `High` (apps novos, modulos complexos ou extracao de legado).
+- **Executor:** `Gemini 4 Hydrogen` — `Low` (gravacao de arquivos, `sdd-exec`, build/testes, `sdd-archive` e Git).
+
+### Caminhos e Sincronizacao com Claude Code
+Ao executar `pwsh -File .\install.ps1`:
+- **Fonte unica instalada:** `%USERPROFILE%\.gemini\config\skills\sdd-*`
+- **Claude Code (Junction):** `%USERPROFILE%\.claude\skills` -> aponta diretamente para `%USERPROFILE%\.gemini\config\skills` (com backup automatico `skills.bak_YYYYMMDD_HHMMSS` caso exista pasta fisica previa).
+
+---
+
+## 2. Filosofia: Soberania de Contexto e Parada Obrigatoria
 
 1. **Tetos Rigidos de Tamanho:**
-   - `SDD_STATE.md`: maximo **35 linhas** (mantido automaticamente por `sdd-app`, `sdd-plan`, `sdd-exec` e `sdd-archive`).
+   - `SDD_STATE.md`: maximo **35 linhas** (mantem apenas ativos + ultimos 10 concluidos).
    - `SPEC.md` (changes/bugfix): maximo **120 linhas**.
-   - `APP_MAP.md` e `MOD_XX.spec.md`: maximo **150 linhas**.
-2. **Zero Prosa Redundante:** Paragrafos explicativos sao substituidos por assinaturas reais da linguagem (C#, TypeScript, SQL DDL) e regras condicionais `SE <condicao> ENTAO <resultado>`.
-3. **Revisao com Olhos Frescos sob Demanda:** `sdd-review` dispara **1 unico subagente isolado** apenas quando a mudanca justifica auditoria critica, sem manter agentes permanentes no prompt.
-4. **Isolamento por Context Slice:** O executor (`sdd-exec`) nunca le o mapa global do sistema; ele recebe apenas o recorte fechado do passo atual (max. 4 arquivos).
-5. **Modo Silencioso:** Durante a execucao, o agente grava os arquivos, roda os testes e emite apenas um rodape `DONE:` de 5 linhas.
+   - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos e 65 linhas cada).
+   - `APP_MAP.md`: maximo **160 linhas**.
+2. **Leitura Cirurgica (Zero Varredura Global):** Planejamento le apenas arquivos `@`; execucao e revisao leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
+3. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.
+4. **Modo Silencioso:** `sdd-exec`, `sdd-review` e `sdd-archive` respondem apenas com blocos compactos de status.
 
 ---
 
-## 2. Anatomia das 5 Skills
+## 3. Anatomia e Uso das 5 Skills
 
-### `sdd-app` (Arquitetura Macro + Ordem Topologica)
-- Define escopo, stack/alvos de compilacao, Shared Kernel, mapa de modulos ja ordenado por dependencia, modelo de dados global e roadmap (Fase 0 + Fases 1..N + Integracao Final) em `docs/sdd/APP_MAP.md`.
-- Inclui **Passo 0 (Entrevista Rapida de ate 5 perguntas)** quando o escopo inicial for vago.
-
-### `sdd-plan` (Modulos, Features, Bugfix e Legado)
-- Gera `docs/sdd/changes/<slug>/SPEC.md` (para features, bugfixes e extracao de legado) ou `docs/sdd/MOD_XX.spec.md` (para modulos novos em Clean Architecture).
-- Usa **Delta Specs** (`[ADDED]`, `[MODIFIED]`, `[REMOVED]`), `[DB-DELTA]` para migracoes SQL e `[LEGACY-SOURCE]` com casos *Golden Master*.
-- Quando a tarefa excede 4 arquivos, fatia automaticamente em blocos **Context Slice (`M01..M05`)** pareando codigo e teste TDD.
-- Inclui **Passo 0 (ate 3-4 perguntas)** quando houver ambiguidade.
-
-### `sdd-review` (Auditoria Goldfish Enxuta)
-- Dispara **1 subagente isolado somente-leitura** sem historico da conversa anterior.
-- Audita a SPEC em 4 lentes: **Aderencia ao Codigo**, **Completude de Contratos/Dados**, **Simplicidade (YAGNI / Clean Arch)** e **Prontidao para `sdd-exec`**.
-- Retorna relatorio de no maximo 40 linhas com itens `[BLOQUEANTE]` e `[MELHORIA]`.
-
-### `sdd-exec` (Execucao Cirurgica com TDD)
-- Executa um Context Slice seguindo **TDD estrito (`RED -> GREEN -> REFACTOR`)**.
-- Valida conformidade com os alvos da stack (single ou multi-target com `#if` quando aplicavel).
-- Respeita o **limite maximo de 2 tentativas** para evitar loops de tokens, marca `[x]`/`[exec-ok]` automaticamente no `SDD_STATE.md` e responde em **Modo Silencioso**.
-
-### `sdd-archive` (Consolidacao e Arquivo Frio)
-- Aplica os contratos publicos e deltas aprovados no `ARCHITECTURE.md` (fonte unica da verdade).
-- Move artefatos temporarios para `docs/archive/YYYY-MM-<slug>/` e compacta o `SDD_STATE.md`.
-
----
-
-## 3. Calibragem de Modelos e Esforco (Thinking)
-
-| Skill | Gemini + Esforco | Claude + Esforco | Justificativa |
+| Skill | Gatilho (Antigravity / Claude Code) | Responsabilidade Principal | Saida / Estado |
 | :--- | :--- | :--- | :--- |
-| **`sdd-app`** | `Gemini 4 Neon` (`xhigh`) ou `Carbon` (`high`) | `Claude Opus 5.5` (`high` / `max`) | Visao sistemica ampla para evitar acoplamento entre modulos. |
-| **`sdd-plan`** | `Gemini 4 Neon` (`medium` / `high`*) | `Claude Sonnet 5.5` / `Opus 5.5` (`medium` / `high`*) | *Use `high` para modulos novos ou legado complexo; `medium` basta para bugs e features diretas. |
-| **`sdd-review`** | `Gemini 4 Neon` (`medium`) | `Claude Sonnet 5.5` (`medium`) | Senso critico independente sem custo de revisao em 5 fases. |
-| **`sdd-exec`** | `Gemini 4 Hydrogen` (`low` / `medium`*) | `Claude Sonnet 5.5` (`low` / `medium`*) | *O Context Slice ja entrega contratos prontos. Use `medium` para logica matematica/CAD pesada. |
-| **`sdd-archive`** | `Gemini 3.5 Flash-Lite` (`low`) | `Claude Haiku 5.5` (`low`) | Consolidacao estrutural de deltas ja validados e movimentacao de pastas. |
+| **`sdd-app`** | `Use sdd-app para <app>` / `/sdd-app` | Gera `APP_MAP.md` (visao, stack, Shared Kernel, tabela `MOD_01..MOD_XX`, roadmap) e inicializa `SDD_STATE.md`. | `APP_MAP: [ok]`, modulos `[pendente]`, **PARADA**. |
+| **`sdd-plan`** | `Use sdd-plan para <alvo>` / `/sdd-plan` | Gera `SPEC.md` ou `MOD_XX.spec.md` com contratos `[ADDED/MODIFIED/REMOVED]`, `[DB-DELTA]`, `[LEGACY-SOURCE]`, regras `SE..ENTAO` e Context Slices. | `[spec]` no `SDD_STATE.md`, **PARADA** sem tocar em codigo. |
+| **`sdd-exec`** | `Use sdd-exec em <alvo>` / `/sdd-exec` | TDD estrito (testes primeiro -> codigo minimo -> validacao, max. 2 ciclos). Bloqueia em <= 5 linhas se houver conflito fora do slice. | `[exec ok]` ou `M0X [ok]`, **PARADA**. |
+| **`sdd-review`** | `Use sdd-review em <alvo>` / `/sdd-review` | Auditoria **somente-leitura** checando contratos, Asserts vs `SE..ENTAO`, `[LEGACY-SOURCE]`/`[DB-DELTA]` e Clean Architecture. | `[review ok]` ou `[review fix]` + veredito `APROVADO \| BLOQUEADO`. |
+| **`sdd-archive`** | `Use sdd-archive em <alvo>` / `/sdd-archive` | Exige `[exec ok]` ou `[review ok]`. Atualiza `SPECS_INDEX.md` e `APP_MAP.md`, move para `docs/sdd/archive/` e limpa `SDD_STATE.md`. | Arquivo frio + `SDD_STATE.md` <= 35 linhas. |
+
+### Fluxo Completo Padrao
+```text
+sdd-app (se app novo) -> sdd-plan -> sdd-exec -> sdd-review -> sdd-archive
+```
 
 ---
 
-## 4. Fluxo Enxuto para Correcao de Bugs (Bugfix com TDD)
+## 4. Fluxo para Bugfix com TDD e Extracao de Legado (`[LEGACY-SOURCE]`)
 
-1. **Especificar (`sdd-plan`):**
-   `Use sdd-plan para planejar a correcao do bug <nome>: [comportamento atual vs esperado]. Arquivos: [caminhos].`
-2. **Revisar (opcional — `sdd-review`):**
-   Use apenas se o bug alterar contratos publicos ou regras criticas.
-3. **Reproduzir e Corrigir (`sdd-exec`):**
-   `Use sdd-exec para implementar docs/sdd/changes/fix-<nome>/SPEC.md`
-   Cria primeiro o teste unitario que reproduz o bug (`RED`), aplica a correcao minima (`GREEN`), valida toda a suite e marca `[exec-ok]` no `SDD_STATE.md`.
-4. **Arquivar (`sdd-archive`):**
-   `Use sdd-archive para arquivar fix-<nome>`
+### Bugfix
+1. **`sdd-plan`:** Descreva comportamento atual vs. esperado e passe os arquivos com `@`. Gera `docs/sdd/changes/fix-<nome>/SPEC.md` com `[MODIFIED]` (`Antes -> Depois`) e regra `SE <bug> ENTAO <correto>`.
+2. **`sdd-exec`:** Cria primeiro o teste que reproduz o bug (`RED`), aplica correcao minima (`GREEN`), roda a validacao e marca `[exec ok]`.
+3. **`sdd-review` (opcional em bugs simples):** Valida ausencia de regressao e aderencia ao contrato.
+4. **`sdd-archive`:** Registra em `docs/sdd/SPECS_INDEX.md` e move para `docs/sdd/archive/<YYYY-MM-DD>-fix-<nome>/`.
 
----
-
-## 5. Extracao Segura de Codigo Legado (`[LEGACY-SOURCE]`)
-
-1. Acione `sdd-plan` informando o arquivo/metodo de origem no legado e os pares de entrada/saida reais (*Golden Master*).
-2. A `SPEC.md` registrara a secao `[LEGACY-SOURCE]`.
-3. O `sdd-exec` criara testes de caracterizacao validando 100% dos casos *Golden Master* antes de escrever a nova implementacao.
+### Extracao de Legado (`[LEGACY-SOURCE]`)
+1. No `sdd-plan`, informe arquivo/metodo legado + casos *Golden Master* (entradas reais -> saidas exatas).
+2. O `sdd-exec` cria testes de caracterizacao cobrindo 100% dos *Golden Master* antes da implementacao limpa.
+3. Qualquer divergencia no *Golden Master* dispara a **Regra de Bloqueio** (para em <= 5 linhas sem chutar comportamento).
 
 ---
 
-## 6. Guia de Cenarios Praticos (O que Usar em Cada Caso)
+## 5. Guia de Cenarios Praticos (O que Usar em Cada Caso)
 
 Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao risco e ao tamanho da mudanca:
 
@@ -89,59 +71,51 @@ Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao ri
 | :--- | :--- | :---: | :---: |
 | **Acao direta** (typo, ajuste visual, config simples, 1 arquivo obvio) | Prompt direto no chat (sem SDD) | Nao | Nao |
 | **Bug simples** (causa clara, 1-2 arquivos) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Nao | Nao |
-| **Bug complexo** (regras de negocio, legado ou risco de regressao) | `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Nao |
+| **Bug complexo** (regras de negocio, legado ou risco de regressao) | `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Nao |
 | **Nova funcionalidade simples** (<= 4 arquivos, escopo claro) | `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
-| **Nova funcionalidade complexa** (muda API, `[DB-DELTA]` ou regra critica) | `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Opcional (`egm-brainstorm` se vaga) |
+| **Nova funcionalidade complexa** (muda API, `[DB-DELTA]` ou regra critica) | `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`egm-brainstorm` se vaga) |
 | **Novo modulo simples** (<= 4 arquivos, poucas dependencias) | `sdd-plan` (`MOD_XX.spec.md`) -> `sdd-exec` -> `sdd-archive` | Opcional | Nao |
-| **Novo modulo complexo** (Clean Arch, > 4 arquivos, slices `M01..M05`) | `sdd-plan` -> `sdd-review` -> `sdd-exec` (por slice) -> `sdd-archive` | Sim | Opcional (`egm-review` se critico) |
+| **Novo modulo complexo** (Clean Arch, > 4 arquivos, slices `M01..M05`) | `sdd-plan` -> `sdd-exec` (por slice) -> `sdd-review` -> `sdd-archive` | Sim | Opcional (`egm-review` se critico) |
 | **Novo app simples** (MVP pequeno, 1-2 modulos, escopo fechado) | `sdd-app` -> `sdd-exec` (Fase 0) -> `sdd-plan` + `sdd-exec` -> `sdd-archive` | Nao | Nao |
-| **Novo app medio** (3-6 modulos, banco + UI/API, regras moderadas) | `sdd-app` -> `sdd-review` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-archive` | Sim (no `APP_MAP`) | Nao |
-| **Novo app complexo** (multi-modulo, alto risco, escopo aberto, multi-target) | `egm-brainstorm` -> `sdd-app` -> `egm-review` (ou `sdd-review`) -> por modulo: `sdd-plan` -> `sdd-review` -> `sdd-exec` -> `sdd-archive` | Sim | Sim (`brainstorm`, `review`, `drift`) |
+| **Novo app medio** (3-6 modulos, banco + UI/API, regras moderadas) | `sdd-app` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Nao |
+| **Novo app complexo** (multi-modulo, alto risco, escopo aberto, multi-target) | `egm-brainstorm` -> `sdd-app` -> `egm-review` -> por modulo: `sdd-plan` -> `sdd-exec` -> `sdd-review` -> `sdd-archive` | Sim | Sim (`brainstorm`, `review`, `drift`) |
 
 ### Regra de Bolso por Cenario
-- **Acoes Diretas:** Se voce consegue descrever a mudanca em 1 linha sem risco de quebrar contratos (ex.: renomear label, ajustar cor, adicionar log), **nao abra SPEC** — economize tokens indo direto ao codigo.
-- **Correcao de Bugs:** Sempre que o bug envolver logica de negocio, use `sdd-plan` + `sdd-exec` para garantir um teste `RED -> GREEN` que impede o bug de voltar.
+- **Acoes Diretas:** Se a mudanca cabe em 1 linha sem risco de quebrar contratos (ex.: ajustar texto, cor, log), **nao abra SPEC** — va direto ao codigo.
+- **Correcao de Bugs:** Quando envolver logica de negocio, use `sdd-plan` + `sdd-exec` para travar o teste `RED -> GREEN`.
 - **Novo App Simples vs. Medio vs. Complexo:**
-  - *Simples:* Se for um utilitario ou CLI de arquivo unico, nem precisa de `sdd-app` (va direto de `sdd-plan`).
-  - *Medio:* O `sdd-app` ja resolve arquitetura + ordem topologica em 1 arquivo (`APP_MAP.md`) e o `sdd-review` valida acoplamento antes de codar.
-  - *Complexo:* Comece no `/egm:egm-brainstorm` para fechar trade-offs antes de travar contratos no `sdd-app`, e use `/egm:egm-drift-report` ao fim de grandes entregas.
+  - *Simples:* Para utilitario/CLI de arquivo unico, pule `sdd-app` e use direto `sdd-plan`.
+  - *Medio:* `sdd-app` resolve arquitetura + roadmap em `APP_MAP.md` (<= 160 linhas).
+  - *Complexo:* Comece no `/egm:egm-brainstorm` para fechar trade-offs antes de congelar contratos no `sdd-app`, e use `/egm:egm-drift-report` ao fim de grandes entregas.
 
 ---
 
-## 7. SDD vs. EGM: Vantagens, Desvantagens e Integracao
+## 6. SDD vs. EGM: Vantagens, Desvantagens e Integracao
 
-O **SDD** e o **EGM (Elephant-Goldfish Model)** resolvem problemas diferentes: o **SDD** e um motor de especificacao enxuta + execucao TDD; o **EGM** e um protocolo de ideacao, design doc longo e auditoria multi-agente.
-
-### Comparativo: Vantagens e Desvantagens
+O **SDD** e o **EGM (Elephant-Goldfish Model)** resolvem problemas complementares: o **SDD** e o motor diario de especificacao enxuta + execucao TDD; o **EGM** entra **sob demanda** para ideacao aberta, revisao multi-agente pesada e auditoria de documentacao.
 
 | Dimensao | SDD (5 Skills) | EGM (Plugin) |
 | :--- | :--- | :--- |
-| **Vantagens** | • **Economia extrema de tokens** (~13,6 KB, tetos de linhas, Context Slices fechados).<br>• **Execucao cirurgica com TDD estrito** (`sdd-exec` escreve testes `RED -> GREEN`, valida build/multi-target e marca `SDD_STATE.md`).<br>• **Contratos tipados e `[DB-DELTA]`** evitam ambiguidade na implementacao.<br>• **Zero peso fixo no prompt** quando comparado a plugins com muitos subagentes. | • **Excelente para ideias vagas** (`/egm:egm-brainstorm` explora trade-offs e premissas).<br>• **Revisao profunda com olhos frescos** (`/egm:egm-review` roda 5 estagios e 10 personas especializadas).<br>• **Ferramentas de documentacao/auditoria** (`/egm:egm-bootstrap` para READMEs e `/egm:egm-drift-report` para detectar drift codigo vs. docs). |
-| **Desvantagens** | • **Nao faz ideacao aberta longa** (o Passo 0 limita a 3-5 perguntas diretas).<br>• **`sdd-review` usa apenas 1 subagente** (mais rapido e barato, mas menos exaustivo que os 5 estagios do EGM).<br>• **Nao gera READMEs em massa** nem faz auditoria de drift automatica no repo inteiro. | • **Nao escreve codigo nem executa TDD** (para na aprovacao do design doc).<br>• **Alto consumo de tokens e latencia** (design docs extensos + 5 fases + 10 subagentes `egm-*` injetados no contexto).<br>• **Overkill para bugs e features diarias**, atrasando entregas simples. |
+| **Vantagens** | • **Economia extrema de tokens** (tetos rigidos, Context Slices fechados, modo silencioso).<br>• **Divisao Neon + Hydrogen** nativa no Antigravity Orchestrator e sincronizada via Junction no Claude Code.<br>• **Execucao cirurgica com TDD estrito** (`sdd-exec`), contratos tipados e `[DB-DELTA]`.<br>• **Zero peso fixo no prompt** de subagentes extras. | • **Excelente para ideias vagas** (`/egm:egm-brainstorm` explora trade-offs e premissas).<br>• **Revisao profunda com olhos frescos** (`/egm:egm-review` roda 5 estagios e 10 personas).<br>• **Ferramentas de documentacao/auditoria** (`/egm:egm-bootstrap` para READMEs e `/egm:egm-drift-report` para drift codigo vs. docs). |
+| **Desvantagens** | • **Nao faz ideacao aberta longa** (Passo 0 limita a 3-5 perguntas).<br>• **`sdd-review` e focado em conformidade do slice** (mais rapido e barato, menos exaustivo que os 5 estagios do EGM).<br>• **Nao gera READMEs em massa** nem audita drift do repositorio inteiro. | • **Nao escreve codigo nem executa TDD** (para na aprovacao do design doc).<br>• **Alto consumo de tokens e latencia** (design docs extensos + 10 subagentes `egm-*` no contexto).<br>• **Overkill para bugs e features diarias**. |
 
-### Fluxo Hibrido Recomendado (EGM -> SDD)
-1. **Explorar (opcional):** Rode `/egm:egm-brainstorm` para amadurecer requisitos em `concepts_brief.md`.
-2. **Contratar:** Passe o resumo para `sdd-app` (`APP_MAP.md`) ou `sdd-plan` (`SPEC.md` / `MOD_XX.spec.md`).
-3. **Revisar:** Use `sdd-review` por padrao (ou `/egm:egm-review` em decisoes de alto risco).
-4. **Implementar e Consolidar:** Execute com `sdd-exec` (TDD) e feche com `sdd-archive` (`ARCHITECTURE.md`).
-5. **Auditar Drift:** Periodicamente, rode `/egm:egm-drift-report` para garantir que o codigo nao divergiu do `ARCHITECTURE.md`.
-
-> **Dica de Economia de Tokens:** Como o plugin EGM registra 10 subagentes no prompt da sessao, mantenha-o **desabilitado** em `/plugin` durante sprints normais de `sdd-plan`/`sdd-exec` e ative-o apenas quando for executar `egm-brainstorm`, `egm-bootstrap`, `egm-drift-report` ou `egm-review`.
+> **Dica de Economia de Tokens:** Mantenha o plugin EGM **desabilitado** em `/plugin` durante sprints normais de `sdd-plan`/`sdd-exec` e ative-o apenas para `egm-brainstorm`, `egm-bootstrap`, `egm-drift-report` ou `egm-review`.
 
 ---
 
-## 8. Estrutura Padrao no Projeto Alvo
+## 7. Estrutura Padrao no Projeto Alvo
 
 ```text
 seu-projeto/
-├── SDD_STATE.md                     # Estado vivo ultra-compacto (<= 35 linhas)
-├── ARCHITECTURE.md                  # Contratos publicos vivos e schemas vigentes
+├── SDD_STATE.md                            # Estado vivo ultra-compacto (<= 35 linhas)
 └── docs/
-    ├── sdd/
-    │   ├── APP_MAP.md               # Mapa macro + ordem topologica + Fase 0
-    │   ├── MOD_XX.spec.md           # Contrato + Context Slices do modulo ativo
-    │   └── changes/
-    │       └── <slug>/SPEC.md       # Delta Spec de feature ou bugfix ativo
-    └── archive/
-        └── YYYY-MM-<slug>/          # Historico frio arquivado
+    └── sdd/
+        ├── APP_MAP.md                      # Mapa macro + Shared Kernel + modulos + roadmap
+        ├── SPECS_INDEX.md                  # Indice consolidado (1-3 linhas por entrega)
+        ├── MOD_XX.spec.md                  # Contrato + Context Slices do modulo ativo
+        ├── changes/
+        │   └── <slug>/SPEC.md              # Delta Spec de feature ou bugfix ativo
+        └── archive/
+            ├── MOD_XX.spec.md              # Modulos concluidos
+            └── YYYY-MM-DD-<slug>/          # Changes arquivadas
 ```

@@ -1,32 +1,35 @@
 ---
 name: sdd-archive
-description: Arquivamento enxuto de modulos (MOD_XX) e mudancas incrementais (docs/sdd/changes/<slug>/) concluidos em Spec-Driven Development (SDD), consolidando contratos vivos, deltas e schema SQL no ARCHITECTURE.md e compactando o SDD_STATE.md. Use quando o usuario pedir para arquivar um modulo concluido, fechar uma change/SPEC, consolidar contratos ou limpar o SDD_STATE.
+description: Arquivamento enxuto de changes e modulos SDD concluidos, consolidando resumo em docs/sdd/SPECS_INDEX.md, marcando APP_MAP.md, movendo artefatos para docs/sdd/archive/ e compactando SDD_STATE.md. Use quando o usuario pedir para arquivar uma SPEC ou modulo concluido.
 ---
 
 # SDD Archive
 
-Consolida o conhecimento permanente de um modulo (`MOD_XX`) ou mudanca incremental (`docs/sdd/changes/<slug>/`) concluido, move artefatos temporarios para arquivo frio e enxuga o `SDD_STATE.md`.
+Consolida o historico permanente de uma change (`docs/sdd/changes/<slug>/`) ou modulo (`docs/sdd/MOD_XX.spec.md`) concluido, move os artefatos para arquivo frio e enxuga o `SDD_STATE.md`.
 
-## Quando Usar
-- Quando todos os passos TDD de um modulo (`MOD_XX.spec.md`) ou de uma mudanca (`docs/sdd/changes/<slug>/SPEC.md`) estiverem concluidos e validados.
-- Antes de iniciar o proximo modulo ou feature para manter o contexto ativo limpo.
+## Pre-Condicao Obrigatoria
+- Verifique no `SDD_STATE.md` se o alvo esta marcado como **`[exec ok]`** ou **`[review ok]`**.
+- Se NAO estiver (ex.: `[spec]`, `[pendente]` ou `[review fix]`), **PARE** e informe o bloqueio em 2 linhas sem mover nenhum arquivo.
 
 ## Fluxo de Arquivamento
-1. **Extracao/Merge para `ARCHITECTURE.md`:**
-   - Se for Modulo novo (`MOD_XX.spec.md`): adicione apenas a API publica final (interfaces, DTOs e eventos expostos a outros modulos) e o schema DDL `[DB-DELTA]` vigente.
-   - Se for Delta Spec (`docs/sdd/changes/<slug>/SPEC.md`): aplique o delta (`[ADDED]` / `[MODIFIED]` / `[REMOVED]`) e eventuais alteracoes `[DB-DELTA]` diretamente nos contratos existentes do `ARCHITECTURE.md`, mantendo-o sempre atualizado como fonte unica da verdade.
-   - Descarte passos intermediarios, referencias temporarias de legado e prosa.
-2. **Arquivo Frio:**
-   - Modulo: mova `docs/sdd/MOD_XX.spec.md` (e eventual `MOD_XX.steps.md`) para `docs/archive/YYYY-MM-<MOD_XX>/`.
-   - Change: mova a pasta inteira `docs/sdd/changes/<slug>/` para `docs/archive/YYYY-MM-<slug>/`.
-3. **Compactacao do `SDD_STATE.md` (max. 35 linhas):**
-   - Substitua a linha ativa do modulo ou change por: `- <MOD-XX ou slug>: [ARCHIVED -> docs/archive/YYYY-MM-<ID>/]` e atualize a linha `Proximo Passo`.
-   - Formato padrao do `SDD_STATE.md`:
-     - `# SDD_STATE: <Projeto> | Stack: <Stack> | APP_MAP: [ok|N/A]`
-     - `Ativos:` linhas `- MOD-01 (<Nome>): spec [ok] | exec: M01[x] M02[ ]` ou `- CHG (<slug>): [spec|exec-ok]`
-     - `Arquivados:` links curtos para `docs/archive/`
-     - `Proximo Passo: <skill + alvo exato>`
+1. **Indice Permanente (`docs/sdd/SPECS_INDEX.md`):**
+   - Crie (se nao existir) ou anexe um resumo objetivo de **1 a 3 linhas** com data, ID/slug, contratos principais alterados/adicionados e caminho no arquivo frio.
+   - *(Se o projeto mantiver `ARCHITECTURE.md`, aplique tambem o delta de assinaturas publicas e `[DB-DELTA]` vigentes).*
+2. **Atualizacao do `APP_MAP.md` (Se Modulo):**
+   - Marque o modulo correspondente como `[concluido]` na tabela de modulos de `docs/sdd/APP_MAP.md`.
+3. **Arquivo Frio (`docs/sdd/archive/`):**
+   - **Change:** mova a pasta `docs/sdd/changes/<slug>/` para `docs/sdd/archive/<YYYY-MM-DD>-<slug>/`.
+   - **Modulo:** mova `docs/sdd/MOD_XX.spec.md` para `docs/sdd/archive/MOD_XX.spec.md`.
+4. **Compactacao do `SDD_STATE.md` (max. 35 linhas):**
+   - Remova o item da secao `Ativos`, adicione-o em `Concluidos` (mantendo no maximo os **ultimos 10 concluidos**) e atualize `Proximo Passo`.
 
-## Regras de Economia de Tokens e Persistencia
-- Nunca copie a SPEC inteira para `ARCHITECTURE.md`; registre apenas assinaturas publicas e schemas vigentes.
-- **Gravacao Direta no Editor:** Execute diretamente a atualizacao de `ARCHITECTURE.md` e `SDD_STATE.md` e a movimentacao dos arquivos para `docs/archive/`.
+## Relatorio Compacto & Parada
+- Apos concluir as operacoes no disco, responda apenas com o bloco abaixo e **PARE**:
+
+```text
+ARCHIVED: <slug ou MOD_XX>
+DESTINO: docs/sdd/archive/<caminho>
+INDEX: docs/sdd/SPECS_INDEX.md atualizado
+APP_MAP: <MOD_XX marcado [concluido] | N/A>
+SDD_STATE: limpo (<= 35 linhas) | Proximo: <proximo passo>
+```

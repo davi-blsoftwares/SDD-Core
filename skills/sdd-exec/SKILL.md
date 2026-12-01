@@ -1,38 +1,38 @@
 ---
 name: sdd-exec
-description: Execucao cirurgica e silenciosa de passos SDD com Context Slice, TDD estrito (Red-Green-Refactor), conformidade com os alvos da stack, limite de 2 tentativas e auto-check no SDD_STATE.md, livre de modelo e otimizada para economia maxima de output tokens. Use quando o usuario pedir para executar um plano, implementar uma SPEC, rodar um passo de SDD ou codificar a partir de um Context Slice.
+description: Execucao cirurgica e silenciosa de passos SDD com leitura restrita ao Context Slice, TDD estrito, limite de 2 ciclos de correcao e auto-check no SDD_STATE.md para Antigravity Orchestrator (Hydrogen) e Claude Code. Use quando o usuario pedir para executar um plano, implementar uma SPEC ou rodar um micro-passo M0X.
 ---
 
 # SDD Exec
 
-Executa um micro-passo de SDD (Context Slice) com fidelidade absoluta aos contratos tipados, disciplina TDD (`RED -> GREEN -> REFACTOR`), respeito aos alvos declarados da stack e saida silenciosa.
+Executa um unico passo SDD (`docs/sdd/changes/<slug>/SPEC.md` ou bloco `M0X` de `docs/sdd/MOD_XX.spec.md`) com fidelidade absoluta aos contratos tipados, TDD estrito e saida silenciosa.
 
-## Quando Usar
-- Ao fornecer um bloco `Passo M0X`, a Fase 0 do `APP_MAP.md` ou uma `SPEC.md` (`docs/sdd/changes/<slug>/SPEC.md`) para implementacao.
+## Leitura Restrita (Zero Exploracao Global)
+- Leia **apenas**:
+  1. `SDD_STATE.md`
+  2. A `SPEC.md` (ou apenas o bloco `M0X` em `MOD_XX.spec.md`)
+  3. Os arquivos listados no `Context Slice` (+ `[LEGACY-SOURCE]`, se declarado na SPEC)
+- **PROIBIDO** explorar pastas, ler o mapa global ou refatorar arquivos fora do `Context Slice`.
 
-## Regras de Execucao, TDD & Guardrails
-1. **Contexto Fechado:** Implemente estritamente os arquivos listados e as assinaturas/DDL/regras do Context Slice. Nao invente metodos extras, nao refatore codigo fora do alvo e nao adicione comentarios obvios.
-2. **Conformidade com Alvos da Stack (Single ou Multi-Target):**
-   - Respeite estritamente a stack e os Target Frameworks/runtimes declarados no projeto (ex.: `.csproj` ou `package.json`).
-   - **Somente quando o projeto declarar multiplos alvos** (ex.: `net48;net10.0-windows`), use APIs compativeis com todos os TFMs ou isole diferencas com `#if` e valide o build de todos os alvos.
-3. **Ciclo TDD (`RED -> GREEN -> REFACTOR`):**
-   - **RED:** Crie/atualize primeiro o arquivo de teste unitario cobrindo 100% dos contratos, casos *Golden Master* (`[LEGACY-SOURCE]`) e regras condicionais (`SE ... ENTAO`) antes de escrever a implementacao.
-   - **GREEN:** Escreva apenas o codigo minimo necessario nos arquivos alvo para satisfazer os contratos e fazer todos os testes passarem.
-   - **REFACTOR:** Limpe duplicacoes evidentes mantendo compatibilidade com a stack sem alterar assinaturas.
-   - *(Excecao: passos puramente declarativos de DTOs/Interfaces sem logica dispensam teste unitario dedicado).*
-4. **Limite de 2 Tentativas & Reversao Segura:**
-   - Execute o build e a suite de testes da stack para confirmar compilacao e `GREEN`.
-   - Se o build ou os testes falharem apos **2 tentativas de ajuste** dentro dos arquivos alvo, **pare imediatamente** (nunca altere arquivos fora do Context Slice para forcar o verde), reverta alteracoes quebradas se necessario e reporte em 2 linhas qual contrato ou dependencia bloqueou o passo.
-5. **Auto-Check no `SDD_STATE.md`:**
-   - Apos confirmar build + testes verdes, se existir `SDD_STATE.md` na raiz do projeto, marque automaticamente o passo como `[x]` (ou a change como `[exec-ok]`) e atualize a linha `Proximo Passo`.
-6. **Modo Silencioso (Economia de Output Tokens):**
-   - PROIBIDO escrever introducoes, explicacoes didaticas ou resumos longos.
-   - Entregue apenas o rodape compacto de encerramento:
+## Ciclo TDD & Implementacao
+1. **Testes Primeiro (`RED`):** Crie/atualize primeiro o arquivo de teste unitario transformando cada regra `SE <condicao> ENTAO <acao/erro>` em `Assert` explicito + todos os casos *Golden Master* de `[LEGACY-SOURCE]` (se houver). *(Passos puramente declarativos de DTOs/Interfaces dispensam teste dedicado).*
+2. **Implementacao Minima (`GREEN`):** Implemente estritamente os contratos `[ADDED]`, `[MODIFIED]`, `[REMOVED]` e `[DB-DELTA]` nos arquivos do slice, respeitando os alvos da stack (single ou multi-target com `#if` quando aplicavel).
+3. **Validacao (Max. 2 Ciclos):** Execute o comando exato de build/teste especificado na SPEC. Se falhar, faca no maximo **2 ciclos de correcao** restritos aos arquivos do slice.
+
+## Regra de Bloqueio
+- **PARE imediatamente** e reporte em **ate 5 linhas** se ocorrer qualquer uma destas condicoes:
+  - Conflito de assinatura ou contrato ambiguo na SPEC.
+  - Necessidade de editar arquivo fora do `Context Slice`.
+  - Divergencia em caso *Golden Master* de `[LEGACY-SOURCE]`.
+  - Falha persistente apos 2 ciclos de correcao.
+
+## Saida Silenciosa & Parada Obrigatoria
+- Apos confirmar `PASS`, atualize apenas `SDD_STATE.md` marcando `[exec ok]` (ou `M0X [ok]`) e ajustando `Proximo Passo` (ex.: `sdd-review <alvo>` ou proximo `M0X`).
+- **PROIBIDO** escrever explicacoes longas ou iniciar o proximo passo automaticamente. Responda **apenas** com o bloco compacto:
 
 ```text
-DONE: <ID do Passo>
-TDD: RED -> GREEN (<qtd> testes) | Build: OK
-Arquivos: <lista curta (implementacao + testes)>
-Validar: <comando exato de teste / build>
-SDD_STATE: <ID> marcado [x] / [exec-ok]
+STATUS: OK (<slug ou MOD_XX/M0X>)
+ARQUIVOS: <lista curta de codigo + testes>
+VALIDACAO: <comando exato> -> PASS (<qtd> testes)
+SDD_STATE: <alvo> marcado [exec ok] / M0X [ok]
 ```
