@@ -32,7 +32,7 @@ Todos sincronizam:
    - `PRD.md` (produto/feature estrategica): maximo **150 linhas**.
    - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos e 65 linhas cada).
    - `APP_MAP.md`: maximo **160 linhas**.
-2. **Leitura Cirurgica (Zero Varredura Global):** Planejamento le apenas arquivos `@` (e `docs/sdd/CONSTITUTION.md`, se existir); execucao e revisao leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
+2. **Leitura Cirurgica (1-Hop RPI, Zero Varredura Global):** `sdd-plan` parte dos arquivos `@` (ou pasta alvo) + `CONSTITUTION.md` e pode ler em 1 salto apenas definicoes de tipos, interfaces e configs referenciados; `sdd-exec` e `sdd-review` leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
 3. **Pre-checagem RPI & Travas Anti-Atalhos:** `sdd-plan` exige validar simbolos reais antes de redigir contratos; `sdd-exec` bloqueia implementacao antes do teste `RED`, `Skip` de testes ou edicoes fora do slice.
 4. **Paralelismo Seguro (`[P]`):** Micro-passos `M01..M05` com arquivos 100% disjuntos podem receber `[P]` (sweet spot: 2-3 slices em paralelo).
 5. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.

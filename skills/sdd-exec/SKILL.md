@@ -31,14 +31,16 @@ Executa um unico passo SDD (`docs/sdd/changes/<slug>/SPEC.md` ou bloco `M0X` de 
   - Necessidade de editar arquivo fora do `Context Slice`.
   - Divergencia em caso *Golden Master* de `[LEGACY-SOURCE]`.
   - Falha persistente apos 2 ciclos de correcao.
+- Se o usuario autorizar trocar ou incluir um arquivo apos bloqueio, sincronize **ambas** as secoes da `SPEC.md` (`§3` Contratos/Deltas e `§6` Context Slice) antes de encerrar.
 
 ## Saida Silenciosa & Parada Obrigatoria
 - Apos confirmar `PASS`, atualize apenas `SDD_STATE.md` marcando `[exec ok]` (ou `M0X [ok]`) e ajustando `Proximo Passo` (ex.: `sdd-review <alvo>` ou proximo `M0X`).
-- **PROIBIDO** escrever explicacoes longas ou iniciar o proximo passo automaticamente. Responda **apenas** com o bloco compacto:
+- **PROIBIDO** narrar passos intermediarios entre comandos, escrever explicacoes longas ou iniciar o proximo passo automaticamente. Responda **apenas** com o bloco compacto (inclua `NOTA:` apenas se houver descoberta critica para proximos lotes):
 
 ```text
 STATUS: OK (<slug ou MOD_XX/M0X>)
 ARQUIVOS: <lista curta de codigo + testes>
 VALIDACAO: <comando exato> -> PASS (<qtd> testes)
 SDD_STATE: <alvo> marcado [exec ok] / M0X [ok]
+NOTA: <opcional — omitir se nao houver descoberta critica>
 ```

@@ -22,7 +22,7 @@ Consolida o historico permanente de uma change (`docs/sdd/changes/<slug>/`) ou m
    - **Modulo:** mova `docs/sdd/MOD_XX.spec.md` para `docs/sdd/archive/MOD_XX.spec.md`.
    - *(Nota: `docs/sdd/CONSTITUTION.md` e permanente e nunca deve ser movido para `docs/sdd/archive/`).*
 4. **Compactacao do `SDD_STATE.md` (max. 35 linhas):**
-   - Remova o item da secao `Ativos`, adicione-o em `Concluidos` (mantendo no maximo os **ultimos 10 concluidos**) e atualize `Proximo Passo`.
+   - Remova apenas o item arquivado da secao `Ativos` (preservando intactas eventuais outras frentes paralelas ativas), adicione-o em `Concluidos` (mantendo no maximo os **ultimos 10 concluidos**) e atualize `Proximo Passo`.
 
 ## Relatorio Compacto & Parada
 - Apos concluir as operacoes no disco, responda apenas com o bloco abaixo e **PARE**:
