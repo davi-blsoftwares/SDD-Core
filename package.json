@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "Ultra-lightweight Spec-Driven Development (SDD) skills for Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode and Windsurf",
   "bin": {
-    "sdd-skills": "./bin/install.js"
+    "sdd-skills": "./bin/install.js",
+    "sdd": "./bin/sdd.mjs"
   },
   "scripts": {
-    "install:skills": "node ./bin/install.js"
+    "install:skills": "node ./bin/install.js",
+    "sdd": "node ./bin/sdd.mjs"
   },
   "files": [
     "bin/",

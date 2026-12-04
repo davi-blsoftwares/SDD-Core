@@ -9,7 +9,7 @@ Executa uma auditoria **estritamente somente-leitura** sobre a entrega de um pas
 
 ## Escopo de Leitura Restrito (Somente Leitura)
 - Leia **apenas**:
-  1. `SDD_STATE.md` e `docs/sdd/CONSTITUTION.md` (se existir)
+  1. A saida de `sdd status` (resumo do estado; abra o `SDD_STATE.md` inteiro so para conferir ou registrar PM/ACH) e `docs/sdd/CONSTITUTION.md` (se existir). Sem o CLI `sdd`, leia o `SDD_STATE.md`.
   2. A `SPEC.md` (ou bloco `M0X` de `MOD_XX.spec.md`)
   3. Os arquivos listados no `Context Slice` (ou `git diff` restrito a eles / `git diff main...HEAD` em revisao consolidada pre-PR)
 - **PROIBIDO** editar codigo de producao ou testes nesta etapa. O unico arquivo que pode ser gravado e o `SDD_STATE.md`.
@@ -23,9 +23,10 @@ Executa uma auditoria **estritamente somente-leitura** sobre a entrega de um pas
 6. **Achados & Premissas:** a secao `Achados` da SPEC (§1) bate com o que o diff fez (a acao original nao contradiz a evidencia)? Achados que sao bug separado estao em `## Achados a Investigar` do `SDD_STATE.md`?
 7. **Gates da CONSTITUTION:** os builds e suites que a `CONSTITUTION.md` exige para os arquivos tocados foram rodados e passaram (alem das falhas pre-existentes listadas)? Voce pode executar os comandos de validacao da SPEC §5 e dos gates (nao alteram codigo) para conferir.
 8. **Pendencias manuais:** toda verificacao manual da SPEC §5 esta registrada em `## Pendencias Manuais` (`PM-<nn>`)? Se faltar, registre.
+9. **Tetos & secoes:** rode `sdd validate`; qualquer `ERRO` (teto de linhas ou secao §1..§5 ausente) e `[CRITICO]`.
 
 ## Atualizacao do `SDD_STATE.md` & Veredito Compacto
-- Atualize **apenas** o `SDD_STATE.md` (incluindo `## Pendencias Manuais` e `## Achados a Investigar`) marcando `[review ok]` (se aprovado) ou `[review fix]` (se bloqueado) e definindo o `Proximo Passo`.
+- Marque com `sdd mark <alvo> review ok` (aprovado) ou `sdd mark <alvo> review fix` (bloqueado); o CLI ajusta o `Proximo Passo`. Registre PM/ACH novos em `## Pendencias Manuais` / `## Achados a Investigar` do `SDD_STATE.md`. Sem o CLI, edite a linha do alvo e o `Proximo Passo` a mao. O `SDD_STATE.md` continua sendo o unico arquivo gravavel.
 - Emita somente o veredito compacto abaixo (max. 30 linhas) e **PARE IMEDIATAMENTE**:
 
 ```text

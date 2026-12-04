@@ -9,7 +9,7 @@ Executa um unico passo SDD (`docs/sdd/changes/<slug>/SPEC.md` ou bloco `M0X` de 
 
 ## Leitura Restrita (Zero Exploracao Global)
 - Leia **apenas**:
-  1. `SDD_STATE.md` e `docs/sdd/CONSTITUTION.md` (se existir; contem as travas de build e de suites do projeto)
+  1. A saida de `sdd status` (resumo do estado; abra o `SDD_STATE.md` inteiro so para registrar `ACH`) e `docs/sdd/CONSTITUTION.md` (se existir; contem as travas de build e de suites do projeto). Sem o CLI `sdd`, leia o `SDD_STATE.md`.
   2. A `SPEC.md` (ou apenas o bloco `M0X` em `MOD_XX.spec.md`)
   3. Os arquivos listados no `Context Slice` (+ `[LEGACY-SOURCE]`, se declarado na SPEC)
 - **PROIBIDO** explorar pastas, ler o mapa global ou refatorar arquivos fora do `Context Slice`. *(Slices marcados com `[P]` podem rodar em paralelo sem tocar arquivos de slices irmaos).*
@@ -38,7 +38,7 @@ Executa um unico passo SDD (`docs/sdd/changes/<slug>/SPEC.md` ou bloco `M0X` de 
 - Se o usuario autorizar trocar ou incluir um arquivo apos bloqueio, sincronize **ambas** as secoes da `SPEC.md` (`§2` Contratos & Delta de Assinaturas e `§5` Context Slices) antes de encerrar; se a mudanca criar verificacao manual nova, registre-a em `## Pendencias Manuais` do `SDD_STATE.md`.
 
 ## Saida Silenciosa & Parada Obrigatoria
-- Apos confirmar `PASS`, atualize apenas `SDD_STATE.md` marcando `[exec ok]` (ou `M0X [ok]`) e ajustando `Proximo Passo` (ex.: `sdd-review <alvo>` ou proximo `M0X`). Achados que sao bug separado entram em `## Achados a Investigar` (`ACH-<nn>`).
+- Apos confirmar `PASS`, rode `sdd mark <alvo> exec ok` (ou `sdd mark <alvo> M0X` num micro-passo): o CLI marca o alvo e ajusta o `Proximo Passo` (`sdd-review <alvo>` ou proximo `M0X`). Sem o CLI, edite so a linha do alvo e o `Proximo Passo` no `SDD_STATE.md`. Achados que sao bug separado entram em `## Achados a Investigar` (`ACH-<nn>`).
 - Sem argumento: execute o passo apontado pelo `Proximo Passo`; se nao houver micro-passo executavel (so verificacao manual ou planejamento), responda `STATUS: SEM PASSO PARA EXECUTAR` com o motivo e pare.
 - **PROIBIDO** narrar passos intermediarios entre comandos, escrever explicacoes longas ou iniciar o proximo passo automaticamente. Responda **apenas** com o bloco compacto (inclua `NOTA:` para aviso operacional e `ACHADO:` apenas para bug paralelo fora do slice):
 

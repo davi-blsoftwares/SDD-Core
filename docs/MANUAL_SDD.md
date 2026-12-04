@@ -145,3 +145,15 @@ Crie este arquivo no repositorio do projeto alvo (nao no repo de skills) para tr
 - **Regras de Edicao & Git:** <ex.: preservar BOM/CRLF; nunca usar git add -A, adicionar apenas arquivos do slice>
 - **Restricoes Arquiteturais:** <ex.: Clean Architecture, libs proibidas, politica de erros>
 ```
+
+---
+
+## CLI `sdd` (economia de tokens)
+
+Tarefas deterministicas saem do modelo e vao para o CLI (`bin/sdd.mjs`):
+- `sdd validate`: tetos de linhas e secoes `§1..§5`. Rode apos `sdd-plan`/`sdd-exec` em vez de pedir ao modelo para contar linhas.
+- `sdd status`: leitura compacta do estado, no lugar de abrir o `SDD_STATE.md` inteiro.
+- `sdd mark <alvo> exec ok|review ok|review fix|M0X`: grava a marcacao e o `Proximo Passo` no estado; usado por `sdd-exec` e `sdd-review`.
+- `sdd archive <alvo> -s "<resumo>"`: o `sdd-archive` so escreve o resumo; o CLI move, indexa e compacta.
+
+Dica: em `CONSTITUTION.md`, registre comandos .NET silenciosos para poupar contexto, por exemplo `dotnet build -nologo -v q -clp:ErrorsOnly` e `dotnet test --no-build -nologo -v q`.

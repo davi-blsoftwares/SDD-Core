@@ -82,3 +82,16 @@ Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [b
 > **Sobre o EGM:** O plugin **EGM nao e obrigatorio**. As 5 skills SDD sao 100% independentes e funcionam sozinhas. Use o EGM apenas de forma opcional quando precisar de `/egm:egm-brainstorm`, `/egm:egm-bootstrap` ou `/egm:egm-drift-report` (trabalhar sem ele ativo economiza tokens por nao carregar os 10 subagentes `egm-*` em toda conversa).
 
 - **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Configuracao do Antigravity Orchestrator, guia de cenarios praticos (app simples/medio/complexo, modulo, feature, bugfix, acoes diretas), integracao/comparativo com o plugin **EGM** e estrutura de pastas.
+
+## CLI `sdd` (trabalho mecanico sem gastar tokens)
+
+O `sdd` faz em codigo o que nao precisa de IA. Zero dependencias, Node >= 18.
+
+| Comando | O que faz |
+| :--- | :--- |
+| `sdd validate` | Confere os tetos (STATE 35, SPEC 120, PRD/MOD 150, APP_MAP 160, CONSTITUTION 30) e as secoes `§1..§5`. Exit 1 se houver erro. |
+| `sdd status` | Resumo compacto do `SDD_STATE.md` (ativos, proximo passo, PM/ACH abertas). |
+| `sdd mark <alvo> <marcador>` | Marca `exec ok`, `review ok`, `review fix`, `spec` ou `M0X` em `## Ativos` e ajusta o `Proximo Passo`. |
+| `sdd archive <slug\|MOD_XX> -s "resumo"` | Atualiza `SPECS_INDEX.md` e `APP_MAP.md`, move para `archive/` e compacta o estado. `--dry-run`, `--next`, `--force`. |
+
+Instalacao: `npm i -g github:davi-blsoftwares/SDD-Core` ou `npm link` na pasta do repositorio.
