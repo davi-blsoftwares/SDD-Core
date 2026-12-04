@@ -2,6 +2,8 @@
 
 Guia operacional completo do ecossistema **SDD**: desenvolvimento orientado a especificacoes com **baixo consumo de tokens**, **divisao Neon Planejador + Hydrogen Executor**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture**.
 
+> **Novo aqui?** Comece pelo [Guia completo](GUIA.md) (com exemplos) ou pelo [README](../README.md). Este manual e a referencia tecnica. [English guide](GUIDE.en.md).
+
 ---
 
 ## 1. Configuracao do Ambiente (Windows 11)
@@ -16,6 +18,8 @@ Ao executar o instalador da sua plataforma:
 - **Windows 11 (PowerShell 7):** `pwsh -File .\install.ps1`
 - **Linux / macOS (Bash):** `chmod +x install.sh && ./install.sh`
 - **npm / npx (Node >= 18):** `npx github:davi-blsoftwares/SDD-Core` ou `npm run install:skills`
+
+> **CLI `sdd`:** os instaladores copiam so as skills. Para ter o comando `sdd`, rode `npm link` na pasta do repositorio (veja a secao *CLI `sdd`* no fim deste manual).
 
 Todos sincronizam:
 - **Fonte unica instalada:** `~/.gemini/config/skills/sdd-*`
@@ -37,6 +41,7 @@ Todos sincronizam:
 4. **Paralelismo Seguro (`[P]`):** Micro-passos `M01..M05` com arquivos 100% disjuntos podem receber `[P]` (sweet spot: 2-3 slices em paralelo).
 5. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.
 6. **Modo Silencioso:** `sdd-exec`, `sdd-review` e `sdd-archive` respondem apenas com blocos compactos de status.
+7. **Trabalho Mecanico no CLI:** validar tetos (`sdd validate`), resumir o estado (`sdd status`), marcar progresso (`sdd mark`) e arquivar (`sdd archive`) rodam em codigo, sem gastar tokens do modelo.
 
 ---
 
@@ -47,9 +52,9 @@ Todos sincronizam:
 | **`sdd-prd`** *(opcional)* | `Use sdd-prd para <produto/feature>` / `/sdd-prd` / `$sdd-prd` | *Grilling* de premissas, escopo v1 vs. fora, `US-01..US-0N` com `SE..ENTAO` e trade-offs. | `PRD.md` + `[prd ok]`, **PARADA**. |
 | **`sdd-app`** | `Use sdd-app para <app>` / `/sdd-app` | Gera `APP_MAP.md` (visao, stack, Shared Kernel, tabela `MOD_01..MOD_XX`, roadmap) e inicializa `SDD_STATE.md`. | `APP_MAP: [ok]`, modulos `[pendente]`, **PARADA**. |
 | **`sdd-plan`** | `Use sdd-plan para <alvo>` / `/sdd-plan` | Gera `SPEC.md` ou `MOD_XX.spec.md` com contratos `[ADDED/MODIFIED/REMOVED]`, `[DB-DELTA]`, `[LEGACY-SOURCE]`, regras `SE..ENTAO` e Context Slices. | `[spec]` no `SDD_STATE.md`, **PARADA** sem tocar em codigo. |
-| **`sdd-exec`** | `Use sdd-exec em <alvo>` / `/sdd-exec` | TDD estrito (testes primeiro -> codigo minimo -> validacao, max. 2 ciclos). Bloqueia em <= 5 linhas se houver conflito fora do slice. | `[exec ok]` ou `M0X [ok]`, **PARADA**. |
-| **`sdd-review`** | `Use sdd-review em <alvo>` / `/sdd-review` | Auditoria **somente-leitura** checando contratos, Asserts vs `SE..ENTAO`, `[LEGACY-SOURCE]`/`[DB-DELTA]` e Clean Architecture. | `[review ok]` ou `[review fix]` + veredito `APROVADO \| BLOQUEADO`. |
-| **`sdd-archive`** | `Use sdd-archive em <alvo>` / `/sdd-archive` | Exige `[exec ok]` ou `[review ok]`. Atualiza `SPECS_INDEX.md` e `APP_MAP.md`, move para `docs/sdd/archive/` e limpa `SDD_STATE.md`. | Arquivo frio + `SDD_STATE.md` <= 35 linhas. |
+| **`sdd-exec`** | `Use sdd-exec em <alvo>` / `/sdd-exec` | TDD estrito (testes primeiro -> codigo minimo -> validacao, max. 2 ciclos). Bloqueia em <= 5 linhas se houver conflito fora do slice. | `[exec ok]` ou `M0X [ok]` (gravado por `sdd mark`), **PARADA**. |
+| **`sdd-review`** | `Use sdd-review em <alvo>` / `/sdd-review` | Auditoria **somente-leitura** checando contratos, Asserts vs `SE..ENTAO`, `[LEGACY-SOURCE]`/`[DB-DELTA]` e Clean Architecture. | `[review ok]` ou `[review fix]` (via `sdd mark`; roda `sdd validate`) + veredito `APROVADO \| BLOQUEADO`. |
+| **`sdd-archive`** | `Use sdd-archive em <alvo>` / `/sdd-archive` | Exige `[exec ok]` ou `[review ok]`. Executa `sdd archive` (CLI): atualiza `SPECS_INDEX.md` e `APP_MAP.md`, move para `docs/sdd/archive/` e limpa `SDD_STATE.md`. | Arquivo frio + `SDD_STATE.md` <= 35 linhas. |
 
 ### Fluxo Completo Padrao
 ```text
