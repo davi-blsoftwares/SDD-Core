@@ -20,9 +20,12 @@ Executa uma auditoria **estritamente somente-leitura** sobre a entrega de um pas
 3. **`[LEGACY-SOURCE]` & `[DB-DELTA]`:** Todos os casos *Golden Master* estao cobertos e o DDL/queries batem exatamente com o `[DB-DELTA]`?
 4. **Fronteiras Clean Architecture & Constitution:** A direcao de dependencia (`Domain` <- `Application` <- `Infrastructure/Presentation`), os alvos da stack e as invariantes de `CONSTITUTION.md` (se existir) foram respeitados?
 5. **Scope Creep (`git diff --name-only`):** Algum arquivo fora da lista do `Context Slice` da SPEC foi alterado? Se sim, classifique como `[CRITICO] Scope Creep`.
+6. **Achados & Premissas:** a secao `Achados` da SPEC (§1) bate com o que o diff fez (a acao original nao contradiz a evidencia)? Achados que sao bug separado estao em `## Achados a Investigar` do `SDD_STATE.md`?
+7. **Gates da CONSTITUTION:** os builds e suites que a `CONSTITUTION.md` exige para os arquivos tocados foram rodados e passaram (alem das falhas pre-existentes listadas)? Voce pode executar os comandos de validacao da SPEC §5 e dos gates (nao alteram codigo) para conferir.
+8. **Pendencias manuais:** toda verificacao manual da SPEC §5 esta registrada em `## Pendencias Manuais` (`PM-<nn>`)? Se faltar, registre.
 
 ## Atualizacao do `SDD_STATE.md` & Veredito Compacto
-- Atualize **apenas** o `SDD_STATE.md` marcando `[review ok]` (se aprovado) ou `[review fix]` (se bloqueado) e definindo o `Proximo Passo`.
+- Atualize **apenas** o `SDD_STATE.md` (incluindo `## Pendencias Manuais` e `## Achados a Investigar`) marcando `[review ok]` (se aprovado) ou `[review fix]` (se bloqueado) e definindo o `Proximo Passo`.
 - Emita somente o veredito compacto abaixo (max. 30 linhas) e **PARE IMEDIATAMENTE**:
 
 ```text

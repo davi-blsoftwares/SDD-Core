@@ -27,13 +27,13 @@ Todos sincronizam:
 ## 2. Filosofia: Soberania de Contexto e Parada Obrigatoria
 
 1. **Tetos Rigidos de Tamanho:**
-   - `SDD_STATE.md`: maximo **35 linhas** (mantem apenas ativos + ultimos 10 concluidos).
-   - `SPEC.md` (changes/bugfix): maximo **120 linhas**.
+   - `SDD_STATE.md`: maximo **35 linhas** (exclui `## Pendencias Manuais` `PM-<nn>` e `## Achados a Investigar` `ACH-<nn>` abertos; mantem ativos + ultimos 10 concluidos).
+   - `SPEC.md` (changes/bugfix, secoes fixas `§1..§5`): maximo **120 linhas**.
    - `PRD.md` (produto/feature estrategica): maximo **150 linhas**.
-   - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos e 65 linhas cada).
+   - `MOD_XX.spec.md`: maximo **150 linhas** (slices `M01..M05` com max. 4 arquivos — excecao justificada de ate 6 se indivisiveis — e 65 linhas cada).
    - `APP_MAP.md`: maximo **160 linhas**.
-2. **Leitura Cirurgica (1-Hop RPI, Zero Varredura Global):** `sdd-plan` parte dos arquivos `@` (ou pasta alvo) + `CONSTITUTION.md` e pode ler em 1 salto apenas definicoes de tipos, interfaces e configs referenciados; `sdd-exec` e `sdd-review` leem apenas `SDD_STATE.md`, SPEC/M0X e arquivos do `Context Slice`.
-3. **Pre-checagem RPI & Travas Anti-Atalhos:** `sdd-plan` exige validar simbolos reais antes de redigir contratos; `sdd-exec` bloqueia implementacao antes do teste `RED`, `Skip` de testes ou edicoes fora do slice.
+2. **Leitura Cirurgica (1-Hop RPI + Prova de Premissas):** `sdd-plan` parte dos arquivos `@` (ou pasta alvo) + `CONSTITUTION.md`, le em 1 salto definicoes/configs referenciados e valida no codigo premissas de remocao/migracao (`Passo 0b` -> `Achados`); `sdd-exec` e `sdd-review` leem apenas `SDD_STATE.md`, `CONSTITUTION.md`, SPEC/M0X e arquivos do `Context Slice`.
+3. **Tipos de Teste Honestos & Anti-Atalhos:** cada passo da SPEC `§5` declara `[RED]`, `[CARACTERIZACAO]` ou `[SEM TESTE: motivo]`; `sdd-exec` bloqueia implementacao antes do teste, `Skip` de testes ou edicoes fora do slice, e em bloqueios apresenta 2-3 opcoes com `(Recomendada)`.
 4. **Paralelismo Seguro (`[P]`):** Micro-passos `M01..M05` com arquivos 100% disjuntos podem receber `[P]` (sweet spot: 2-3 slices em paralelo).
 5. **Regra Critica de Parada:** Toda skill encerra imediatamente apos cumprir seu papel, sem invadir a proxima fase.
 6. **Modo Silencioso:** `sdd-exec`, `sdd-review` e `sdd-archive` respondem apenas com blocos compactos de status.
@@ -113,11 +113,11 @@ Nem toda tarefa precisa do pipeline completo. Escolha o fluxo proporcional ao ri
 
 ---
 
-## 7. Estrutura Padrao no Projeto Alvo
+## 7. Estrutura Padrao no Projeto Alvo & Template de `CONSTITUTION.md`
 
 ```text
 seu-projeto/
-├── SDD_STATE.md                            # Estado vivo ultra-compacto (<= 35 linhas)
+├── SDD_STATE.md                            # Estado vivo (<= 35 linhas + PM/ACH abertos)
 └── docs/
     └── sdd/
         ├── CONSTITUTION.md                 # (Opcional) Invariantes imutaveis do repo (<= 30 linhas)
@@ -128,8 +128,20 @@ seu-projeto/
         ├── changes/
         │   └── <slug>/
         │       ├── PRD.md                  # (Opcional) PRD de feature estrategica
-        │       └── SPEC.md                 # Delta Spec de feature ou bugfix ativo
+        │       └── SPEC.md                 # Delta Spec (§1..§5) de feature ou bugfix ativo
         └── archive/
             ├── MOD_XX.spec.md              # Modulos concluidos
             └── YYYY-MM-DD-<slug>/          # Changes arquivadas
+```
+
+### Template Opcional: `docs/sdd/CONSTITUTION.md` (<= 30 linhas)
+Crie este arquivo no repositorio do projeto alvo (nao no repo de skills) para travas permanentes checadas por `sdd-plan`, `sdd-exec` e `sdd-review`:
+
+```markdown
+# CONSTITUTION: <Nome do Projeto>
+- **Stack & Builds Obrigatorios:** <ex.: net48;net10.0-windows, comandos de build por alvo>
+- **Suites & Baselines Obrigatorios:** <ex.: Arquitetura.Tests, Serialization.Tests>
+- **Falhas Pre-Existentes Conhecidas:** <lista curta para nao bloquear ciclos novos>
+- **Regras de Edicao & Git:** <ex.: preservar BOM/CRLF; nunca usar git add -A, adicionar apenas arquivos do slice>
+- **Restricoes Arquiteturais:** <ex.: Clean Architecture, libs proibidas, politica de erros>
 ```
