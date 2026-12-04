@@ -69,6 +69,15 @@ function rowModuleId(line) {
   return cell ? cell.toUpperCase() : null;
 }
 
+// O estado vive na raiz do projeto (padrao do manual); aceita tambem docs/sdd/SDD_STATE.md.
+function stateFile(sddDir) {
+  const inRoot = path.resolve(sddDir, '..', '..', 'SDD_STATE.md');
+  const inSdd = path.join(sddDir, 'SDD_STATE.md');
+  if (fs.existsSync(inRoot)) return inRoot;
+  if (fs.existsSync(inSdd)) return inSdd;
+  return inRoot;
+}
+
 function today() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
@@ -109,7 +118,10 @@ function openItems(lines, secs, prefix, tag, re) {
 function validate(sddDir) {
   const errors = [];
   const warnings = [];
-  const rel = (f) => path.relative(sddDir, f).replace(/\\/g, '/');
+  const rel = (f) => {
+    const r = path.relative(sddDir, f).replace(/\\/g, '/');
+    return r.startsWith('..') ? path.basename(f) : r;
+  };
 
   const capLines = (file, limit, counter) => {
     const { lines } = load(file);
@@ -118,7 +130,7 @@ function validate(sddDir) {
     return lines;
   };
 
-  const statePath = path.join(sddDir, 'SDD_STATE.md');
+  const statePath = stateFile(sddDir);
   if (fs.existsSync(statePath)) capLines(statePath, LIMITS.state, stateCountedLines);
   else warnings.push('SDD_STATE.md ausente');
 
@@ -170,7 +182,7 @@ function cmdValidate(sddDir) {
 
 // ---------- status ----------
 function cmdStatus(sddDir) {
-  const statePath = path.join(sddDir, 'SDD_STATE.md');
+  const statePath = stateFile(sddDir);
   if (!fs.existsSync(statePath)) {
     console.log('SDD_STATE.md nao encontrado. Rode sdd-app ou sdd-plan primeiro.');
     return 1;
@@ -208,7 +220,7 @@ function cmdArchive(sddDir, args) {
   const date = today();
   const rel = (p) => path.relative(sddDir, p).replace(/\\/g, '/');
 
-  const statePath = path.join(sddDir, 'SDD_STATE.md');
+  const statePath = stateFile(sddDir);
   if (!fs.existsSync(statePath)) return fail('SDD_STATE.md nao encontrado.');
   const state = load(statePath);
   const secs = sectionsOf(state.lines);
@@ -362,7 +374,7 @@ function cmdMark(sddDir, args) {
 
   const isModule = /^MOD_\d+$/i.test(target);
   const id = isModule ? target.toUpperCase() : target;
-  const statePath = path.join(sddDir, 'SDD_STATE.md');
+  const statePath = stateFile(sddDir);
   if (!fs.existsSync(statePath)) return fail('SDD_STATE.md nao encontrado.');
   const state = load(statePath);
   const secs = sectionsOf(state.lines);

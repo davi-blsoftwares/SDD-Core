@@ -1,97 +1,170 @@
-# SDD — Spec-Driven Development Multi-Harness
+<div align="center">
 
-> **6 skills cirurgicas (`sdd-prd` opcional + 5 core). Fluxo unificado para Antigravity Orchestrator, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf.**
-> Motor ultra-enxuto de **Spec-Driven Development (SDD)** com **contratos tipados**, **Context Slices fechados**, **TDD estrito**, **auditoria somente-leitura** e **Clean Architecture** sem desperdicio de tokens.
+# SDD — Spec-Driven Development
+
+**Especifique antes de codar. Gaste tokens só onde importa.**
+
+6 skills enxutas + um CLI para trabalhar com agentes de código de forma previsível:<br>
+contratos tipados, TDD estrito, contexto cirúrgico e parada obrigatória entre as fases.
+
+![Skills](https://img.shields.io/badge/skills-6-blue)
+![CLI](https://img.shields.io/badge/CLI-sdd-green)
+![Node](https://img.shields.io/badge/node-%E2%89%A518-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Harnesses](https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Copilot%20%7C%20OpenCode%20%7C%20Windsurf%20%7C%20Antigravity-informational)
+
+🇧🇷 **Português** · 🇺🇸 [English](README.en.md) · 📘 [Guia completo](docs/GUIA.md) · 📙 [Complete guide (EN)](docs/GUIDE.en.md)
+
+</div>
 
 ---
 
-## Arquitetura do Fluxo Unificado
+## O problema
 
-O ecossistema separa **raciocinio arquitetural** de **execucao mecanica** para maximizar qualidade e reduzir consumo de tokens:
+Agentes de código são ótimos, mas sem método eles **varrem o repositório inteiro**, **inventam assinaturas**, **mexem em arquivos que ninguém pediu** e **consomem tokens** relendo o mesmo contexto a cada passo.
 
-1. **Antigravity Orchestrator (`Settings > Models > Orchestrator Settings`):**
-   - **Planejador:** `Gemini 4 Neon` (`Medium` para changes/features; `High` para apps/modulos complexos) — le apenas arquivos `@` e produz SPECs/contratos fechados.
-   - **Executor:** `Gemini 4 Hydrogen` (`Low`) — grava artefatos, implementa TDD no Context Slice, roda testes e faz operacoes de arquivo/Git.
-2. **Demais Harnesses (Sincronizacao Automatica):**
-   - **Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e Windsurf** compartilham exatamente as mesmas 5 skills via **Junction** (Windows) ou **Symlink** (Linux/macOS), sem duplicacao de arquivos.
+O SDD resolve isso com um ciclo curto e fechado:
 
----
+> **planejar o contrato → executar com TDD → auditar → arquivar**
 
-## Instalacao Multiplataforma (Windows, Linux, macOS & npm)
+Cada fase lê só o que precisa, escreve só o que deve e **para**. Nada dispara a próxima etapa sozinho: você decide quando avançar.
 
-### Windows 11 (PowerShell 7)
-```powershell
-git clone https://github.com/davi-blsoftwares/SDD-Core.git
-cd SDD-Core
-pwsh -File .\install.ps1
+## O que você ganha
+
+| | |
+| :--- | :--- |
+| 📐 **Contratos antes do código** | A SPEC descreve `[ADDED]`, `[MODIFIED]` e `[REMOVED]` com assinaturas reais, regras `SE … ENTÃO` e o DDL do banco. |
+| 🧪 **TDD de verdade** | Cada passo declara `[RED]`, `[CARACTERIZACAO]` ou `[SEM TESTE: motivo]`. Proibido escrever código de produção antes do teste. |
+| 🔬 **Contexto cirúrgico** | O *Context Slice* lista os poucos arquivos que a tarefa pode tocar. Fora dele, o agente para e pergunta. |
+| 🛑 **Parada obrigatória** | Toda skill encerra ao cumprir seu papel. Controle humano e consumo de tokens previsíveis. |
+| 📏 **Tetos rígidos** | Estado ≤ 35 linhas, SPEC ≤ 120, PRD/módulo ≤ 150, mapa do app ≤ 160. Documentos que cabem na cabeça. |
+| ⚙️ **CLI sem IA** | `sdd validate`, `status`, `mark` e `archive` fazem em código o trabalho mecânico, sem gastar um token. |
+| 🔌 **Multi-ferramenta** | As mesmas skills em Claude Code, Codex, Cursor, GitHub Copilot, OpenCode, Windsurf e Antigravity. |
+
+## O fluxo
+
+```mermaid
+flowchart LR
+    PRD["sdd-prd<br/><i>opcional</i>"] --> APP["sdd-app<br/><i>app novo</i>"]
+    APP --> PLAN["sdd-plan"]
+    PRD --> PLAN
+    PLAN --> EXEC["sdd-exec"]
+    EXEC --> REVIEW["sdd-review"]
+    REVIEW --> ARCHIVE["sdd-archive"]
+    EXEC -.->|"bug simples"| ARCHIVE
 ```
 
-### Linux / macOS (Bash)
+Nem toda tarefa precisa do ciclo completo. Um **bug simples** é `sdd-plan → sdd-exec → sdd-archive`. Um **ajuste de uma linha** nem precisa de SDD. A [tabela de cenários](docs/GUIA.md#4-qual-fluxo-usar) mostra o caminho certo para cada caso.
+
+## Começo rápido
+
+**1. Instale** (Node ≥ 18):
+
 ```bash
-git clone https://github.com/davi-blsoftwares/SDD-Core.git
-cd SDD-Core
-chmod +x install.sh && ./install.sh
+git clone https://github.com/davi-blsoftwares/sdd-core.git
+cd sdd-core
 ```
 
-### npm / npx (Qualquer Sistema, Node >= 18)
+| Sistema | Comando |
+| :--- | :--- |
+| Windows (PowerShell 7) | `pwsh -File .\install.ps1` |
+| Linux / macOS | `chmod +x install.sh && ./install.sh` |
+| Qualquer um (npm) | `npx github:davi-blsoftwares/sdd-core` |
+
+**2. Instale o CLI** (opcional, recomendado):
+
 ```bash
-npx github:davi-blsoftwares/SDD-Core
-# ou localmente no repositorio:
-npm run install:skills
+npm link          # dentro da pasta do repositório
+sdd --help
 ```
 
-Todos os instaladores ([install.ps1](install.ps1), [install.sh](install.sh) e [bin/install.js](bin/install.js)) executam o mesmo fluxo:
-- Copiam `skills/sdd-*` para `~/.gemini/config/skills` (sobrescrevendo versoes antigas e removendo `sdd-core-*` legadas).
-- **Sempre sincronizam** via **Junction** (Windows) ou **Symlink** (Linux/macOS): `~/.agents/skills` (padrao universal), `~/.claude/skills` (Claude Code) e `~/.codex/skills` (Codex).
-- **Auto-detectam** (ou forcam com `-All` / `--all`) caso instalados na maquina: `~/.cursor/skills` (Cursor), `~/.copilot/skills` (GitHub Copilot), `~/.config/opencode/skills` (OpenCode) e `~/.codeium/windsurf/skills` (Windsurf), com backup automatico (`skills.bak_YYYYMMDD_HHMMSS`) se existir pasta fisica previa.
-
----
-
-## Matriz das 6 Skills (Antigravity, Claude Code & Codex)
-
-| Skill | Papel | Artefato / Acao | Antigravity Orchestrator | Claude Code / Codex |
-| :--- | :--- | :--- | :--- | :--- |
-| **`sdd-prd`** *(opcional)* | PRD executavel com *Grilling*, historias `US-01..US-0N` e criterios `SE..ENTAO` | `docs/sdd/PRD.md` ou `changes/<slug>/PRD.md` (<= 150 linhas) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-prd` / `$sdd-prd` |
-| **`sdd-app`** | Mapa macro, Shared Kernel, modulos e roadmap | `docs/sdd/APP_MAP.md` (<= 160 linhas) + `SDD_STATE.md` | Neon (`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-app` / `$sdd-app` |
-| **`sdd-plan`** | Delta Specs, modulos (`MOD_XX`), `[DB-DELTA]`, `[LEGACY-SOURCE]` e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` (<= 120) ou `MOD_XX.spec.md` (<= 150) | Neon (`Medium`/`High`) planeja -> Hydrogen (`Low`) grava e **para** | `/sdd-plan` / `$sdd-plan` |
-| **`sdd-exec`** | Implementacao TDD estrita no Context Slice + build/teste (max. 2 ciclos) | Codigo + Testes + `SDD_STATE.md` (`[exec ok]`) | Hydrogen (`Low`) executa silenciosamente e **para** | `/sdd-exec` / `$sdd-exec` |
-| **`sdd-review`** | Auditoria somente-leitura (contratos, TDD vs `SE..ENTAO`, Clean Arch) | `SDD_STATE.md` (`[review ok]`/`[review fix]`) + veredito compacto | Neon (`Medium`) audita -> Hydrogen (`Low`) atualiza estado e **para** | `/sdd-review` / `$sdd-review` |
-| **`sdd-archive`** | Resumo em `SPECS_INDEX.md`, move para `docs/sdd/archive/` e limpa estado | `SPECS_INDEX.md` + `APP_MAP.md` + `SDD_STATE.md` (<= 35 linhas) | Hydrogen (`Low`) arquiva e **para** | `/sdd-archive` / `$sdd-archive` |
-
----
-
-## Fluxo Completo
+**3. Use no seu projeto**, dentro do agente (Claude Code, Codex, Cursor…):
 
 ```text
-0. Produto (opcional) : sdd-prd     -> PRD.md (Grilling + US-01..US-0N)        [PARADA]
-1. App (opcional)     : sdd-app     -> docs/sdd/APP_MAP.md + SDD_STATE.md     [PARADA]
-2. Planejar           : sdd-plan    -> SPEC.md ou MOD_XX.spec.md              [PARADA]
-3. Executar (TDD)     : sdd-exec    -> Testes RED->GREEN + [exec ok]          [PARADA]
-4. Auditar            : sdd-review  -> Somente-leitura + [review ok|fix]      [PARADA]
-5. Arquivar           : sdd-archive -> SPECS_INDEX.md + docs/sdd/archive/     [PARADA]
+/sdd-plan corrigir o arredondamento de desconto em @src/Pricing/DiscountCalculator.cs
+/sdd-exec
+/sdd-review
+/sdd-archive
 ```
 
-> Cada skill termina em uma **Regra Critica de Parada**: nenhuma etapa dispara a proxima automaticamente, garantindo controle humano e consumo previsivel de tokens.
->
-> **Diferenciais incluidos:** suporte opcional a `docs/sdd/CONSTITUTION.md` (<= 30 linhas com invariantes do projeto), pre-checagem RPI contra assinaturas alucinadas, tag `[P]` para slices paralelos disjuntos, travas anti-atalhos TDD (`Red Flags`) e deteccao de *Scope Creep* via `git diff` pre-PR.
+No Codex, troque `/` por `$` (`$sdd-plan`). Quatro comandos, uma SPEC pequena, testes escritos antes do código e o histórico arquivado.
 
----
+## As 6 skills
 
-## Documentacao Completa
+| Skill | Para quê | Gera |
+| :--- | :--- | :--- |
+| **`sdd-prd`** *(opcional)* | Descobrir o produto: *grilling* de premissas, histórias `US-01..US-0N` com critérios `SE … ENTÃO` | `docs/sdd/PRD.md` |
+| **`sdd-app`** | Desenhar um app inteiro: arquitetura, Shared Kernel, módulos `MOD_XX` e roadmap | `docs/sdd/APP_MAP.md` + `SDD_STATE.md` |
+| **`sdd-plan`** | Planejar uma feature, bugfix, módulo ou refatoração com contratos e Context Slices | `docs/sdd/changes/<slug>/SPEC.md` ou `MOD_XX.spec.md` |
+| **`sdd-exec`** | Implementar um passo com TDD estrito, em silêncio, no máximo 2 ciclos de correção | Código + testes + `[exec ok]` |
+| **`sdd-review`** | Auditar, somente leitura: contratos, asserts vs. regras, Clean Architecture, *scope creep* | Veredito `APROVADO` ou `BLOQUEADO` |
+| **`sdd-archive`** | Fechar a entrega: índice, arquivo frio e estado enxuto | `SPECS_INDEX.md` + `archive/` |
 
-> **Sobre o EGM:** O plugin **EGM nao e obrigatorio**. As 5 skills SDD sao 100% independentes e funcionam sozinhas. Use o EGM apenas de forma opcional quando precisar de `/egm:egm-brainstorm`, `/egm:egm-bootstrap` ou `/egm:egm-drift-report` (trabalhar sem ele ativo economiza tokens por nao carregar os 10 subagentes `egm-*` em toda conversa).
+## O CLI `sdd`
 
-- **[Manual Tecnico SDD (Markdown)](docs/MANUAL_SDD.md)** — Configuracao do Antigravity Orchestrator, guia de cenarios praticos (app simples/medio/complexo, modulo, feature, bugfix, acoes diretas), integracao/comparativo com o plugin **EGM** e estrutura de pastas.
+Tarefas mecânicas não precisam de um modelo de linguagem. O `sdd` (Node, zero dependências) cuida delas:
 
-## CLI `sdd` (trabalho mecanico sem gastar tokens)
+```text
+$ sdd status
+ESTADO: 9/35 linhas | PM abertas: 1 | ACH abertos: 0
+ATIVOS:
+- CHG (fix-desconto): [spec]
+PROXIMO:
+- sdd-exec fix-desconto
+VALIDACAO: OK
 
-O `sdd` faz em codigo o que nao precisa de IA. Zero dependencias, Node >= 18.
+$ sdd mark fix-desconto exec ok
+MARCADO: fix-desconto -> [exec ok]
+SDD_STATE: 9 linhas | Proximo: sdd-review fix-desconto
+
+$ sdd archive fix-desconto -s "Arredondamento AwayFromZero em Apply()"
+ARCHIVED: fix-desconto
+DESTINO: docs/sdd/archive/2026-12-04-fix-desconto
+INDEX: docs/sdd/SPECS_INDEX.md atualizado
+APP_MAP: N/A
+SDD_STATE: limpo (8 linhas) | Proximo: (nenhum)
+PENDENCIAS: nenhuma
+```
 
 | Comando | O que faz |
 | :--- | :--- |
-| `sdd validate` | Confere os tetos (STATE 35, SPEC 120, PRD/MOD 150, APP_MAP 160, CONSTITUTION 30) e as secoes `§1..§5`. Exit 1 se houver erro. |
-| `sdd status` | Resumo compacto do `SDD_STATE.md` (ativos, proximo passo, PM/ACH abertas). |
-| `sdd mark <alvo> <marcador>` | Marca `exec ok`, `review ok`, `review fix`, `spec` ou `M0X` em `## Ativos` e ajusta o `Proximo Passo`. |
-| `sdd archive <slug\|MOD_XX> -s "resumo"` | Atualiza `SPECS_INDEX.md` e `APP_MAP.md`, move para `archive/` e compacta o estado. `--dry-run`, `--next`, `--force`. |
+| `sdd validate` | Confere tetos de linhas e seções `§1..§5`. Sai com código 1 se houver erro. |
+| `sdd status` | Resumo compacto do estado, no lugar de ler o arquivo inteiro. |
+| `sdd mark <alvo> <marcador>` | Grava `exec ok`, `review ok`, `review fix`, `spec` ou `M0X` e ajusta o próximo passo. |
+| `sdd archive <alvo> -s "resumo"` | Indexa, marca o `APP_MAP`, move para `archive/` e compacta o estado. `--dry-run` mostra sem gravar. |
 
-Instalacao: `npm i -g github:davi-blsoftwares/SDD-Core` ou `npm link` na pasta do repositorio.
+## Por que gasta menos tokens
+
+Sem números mágicos: são decisões de desenho que você pode conferir no código das skills.
+
+- **Leitura restrita:** `sdd-exec` e `sdd-review` leem só o estado, a SPEC e os arquivos do Context Slice.
+- **Documentos pequenos por contrato:** os tetos de linhas valem em toda fase.
+- **Saída silenciosa:** nada de narração entre comandos, só um bloco compacto de status.
+- **Arquivo frio:** o que terminou sai do contexto (`archive/`) e fica indexado em 1 a 3 linhas.
+- **CLI no lugar do modelo:** validar, marcar e arquivar custam zero tokens.
+- **Fases em conversas separadas:** como o estado fica em arquivo, dá para usar `/clear` entre as fases.
+
+Mais dicas, como comandos `dotnet` silenciosos, na [seção de economia](docs/GUIA.md#9-economia-de-tokens).
+
+## Documentação
+
+| Documento | Conteúdo |
+| :--- | :--- |
+| 📘 [Guia completo](docs/GUIA.md) | Conceitos, instalação, quatro tutoriais com exemplos, referência de cada skill e do CLI, solução de problemas |
+| 📙 [Complete guide](docs/GUIDE.en.md) | Mesmo guia em inglês |
+| 🛠️ [Manual técnico](docs/MANUAL_SDD.md) | Configuração do Antigravity, cenários e comparação com o plugin EGM |
+
+## Estrutura do repositório
+
+```text
+sdd-core/
+├── skills/        # sdd-prd, sdd-app, sdd-plan, sdd-exec, sdd-review, sdd-archive
+├── bin/           # install.js (instalador) e sdd.mjs (CLI)
+├── docs/          # guias e manual
+├── install.ps1    # instalador Windows
+└── install.sh     # instalador Linux/macOS
+```
+
+## Licença
+
+MIT.

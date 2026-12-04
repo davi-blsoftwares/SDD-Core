@@ -16,7 +16,10 @@
     "install.ps1",
     "install.sh",
     "README.md",
-    "docs/MANUAL_SDD.md"
+    "docs/MANUAL_SDD.md",
+    "README.en.md",
+    "docs/GUIA.md",
+    "docs/GUIDE.en.md"
   ],
   "engines": {
     "node": ">=18"
