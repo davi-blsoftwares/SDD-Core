@@ -167,4 +167,4 @@ sdd-core/
 
 ## Licença
 
-MIT.
+[MIT](LICENSE) © 2026 Davi Mendes de Lima.
