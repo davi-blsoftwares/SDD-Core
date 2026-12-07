@@ -59,8 +59,16 @@ function sectionsOf(lines) {
   return secs;
 }
 
-const findSection = (secs, prefix) => secs.find((s) => s.key.startsWith(prefix));
-const isOpenSection = (s) => s.key.startsWith('pendencias manuais') || s.key.startsWith('achados a investigar');
+const SECTION_ALIASES = {
+  ativos: ['ativos', 'changes ativas', 'modulos ativos', 'frentes ativas', 'em andamento'],
+  concluidos: ['concluidos', 'concluidas', 'changes concluidas', 'modulos concluidos', 'arquivados', 'changes arquivadas'],
+  'proximo passo': ['proximo passo', 'proximos passos'],
+  'pendencias manuais': ['pendencias manuais', 'pendencias'],
+  'achados a investigar': ['achados a investigar', 'achados'],
+};
+const matchesSection = (s, name) => (SECTION_ALIASES[name] || [name]).some((p) => s.key.startsWith(p));
+const findSection = (secs, name) => secs.find((s) => matchesSection(s, name));
+const isOpenSection = (s) => matchesSection(s, 'pendencias manuais') || matchesSection(s, 'achados a investigar');
 
 // ID do modulo de uma linha da tabela do APP_MAP (nas 3 primeiras colunas, nunca em "Depende de").
 function rowModuleId(line) {
@@ -320,7 +328,8 @@ function cmdArchive(sddDir, args) {
   secs2 = sectionsOf(lines);
 
   const prox = findSection(secs2, 'proximo passo');
-  const remaining = ativos ? lines.slice(findSection(secs2, 'ativos').start + 1, findSection(secs2, 'ativos').end).filter((l) => /^\s*-/.test(l)) : [];
+  const ativos2 = findSection(secs2, 'ativos');
+  const remaining = ativos2 ? lines.slice(ativos2.start + 1, ativos2.end).filter((l) => /^\s*-/.test(l)) : [];
   let nextText = f.next || nextAuto;
   if (!nextText && prox) {
     const cur = lines.slice(prox.start + 1, prox.end).filter((l) => l.trim()).map((l) => l.replace(/^\s*-\s*/, ''));

@@ -160,5 +160,6 @@ Tarefas deterministicas saem do modelo e vao para o CLI (`bin/sdd.mjs`):
 - `sdd status`: leitura compacta do estado, no lugar de abrir o `SDD_STATE.md` inteiro.
 - `sdd mark <alvo> exec ok|review ok|review fix|M0X`: grava a marcacao e o `Proximo Passo` no estado; usado por `sdd-exec` e `sdd-review`.
 - `sdd archive <alvo> -s "<resumo>"`: o `sdd-archive` so escreve o resumo; o CLI move, indexa e compacta.
+- Aliases de secoes no `SDD_STATE.md`: `## Ativos`, `## Concluidos (ultimos 10)` e `## Proximo Passo` sao o formato canonico, mas o CLI tambem aceita variacoes comuns (`## Changes Ativas`, `## Modulos Ativos`, `## Frentes Ativas`, `## Em Andamento`; `## Concluidas`/`## Changes Concluidas`/`## Arquivados`; `## Proximos Passos`; `## Pendencias`; `## Achados`).
 
 Dica: em `CONSTITUTION.md`, registre comandos .NET silenciosos para poupar contexto, por exemplo `dotnet build -nologo -v q -clp:ErrorsOnly` e `dotnet test --no-build -nologo -v q`.

@@ -173,6 +173,8 @@ Tip: quiet commands (`-v q`, `-nologo`) save a lot of context, because build out
 
 The `Pendencias Manuais` and `Achados a Investigar` sections **do not count** toward the 35-line cap while open.
 
+The headings above are canonical, but the `sdd` CLI also accepts common aliases such as `## Changes Ativas`, `## Changes Concluidas`, `## Proximos Passos`, `## Pendencias`, and `## Achados`.
+
 ---
 
 ## 4. Which flow to use

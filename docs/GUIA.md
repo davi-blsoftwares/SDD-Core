@@ -169,6 +169,8 @@ Dica: comandos silenciosos (`-v q`, `-nologo`) poupam muito contexto, porque a s
 
 As seções `Pendencias Manuais` e `Achados a Investigar` **não contam** no teto de 35 linhas enquanto estiverem abertas.
 
+O formato acima é o canônico, mas o CLI `sdd` também aceita aliases comuns de cabeçalho (como `## Changes Ativas`, `## Changes Concluidas`, `## Proximos Passos`, `## Pendencias` e `## Achados`).
+
 ---
 
 ## 4. Qual fluxo usar
